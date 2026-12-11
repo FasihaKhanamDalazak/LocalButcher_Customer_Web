@@ -1,4 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { logout } from "@/lib/api";
+import { useApp } from "@/lib/app-state";
 
 const sections = [
   ["Profile", "Name, phone, email (edit later)"],
@@ -8,6 +13,15 @@ const sections = [
 ];
 
 export default function Account() {
+  const router = useRouter();
+  const { loggedIn, clear } = useApp();
+
+  async function signOut() {
+    await logout();
+    clear();
+    router.push("/login");
+  }
+
   return (
     <>
       <h1 className="text-xl font-bold">Account</h1>
@@ -16,6 +30,7 @@ export default function Account() {
       ))}
       <Link href="/location" className="rounded border border-line bg-white p-3">Addresses</Link>
       <Link href="/support" className="rounded border border-line bg-white p-3">Support chat</Link>
+      {loggedIn && <button className="rounded border border-line p-2 text-brand" onClick={signOut}>Log out</button>}
     </>
   );
 }

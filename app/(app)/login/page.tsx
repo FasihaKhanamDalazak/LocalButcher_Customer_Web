@@ -1,40 +1,65 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useApp } from "@/lib/app-state";
+import { useState, type FormEvent } from "react";
+import { api, ApiError, saveTokens } from "@/lib/api";
 
 export default function Login() {
   const router = useRouter();
-  const { setLoggedIn } = useApp();
   const [phone, setPhone] = useState("");
   const [sent, setSent] = useState(false);
   const [otp, setOtp] = useState("");
   const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  function verify() {
-    // fake rule: any 6 digits pass. Real check comes from /auth/customer/otp/verify.
-    if (!/^\d{6}$/.test(otp)) return setErr("Enter the 6 digit OTP");
-    setLoggedIn(true);
-    router.push("/location");
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setErr("");
+    setBusy(true);
+    try {
+      if (!sent) {
+        await api("/auth/customer/otp/send", { method: "POST", body: JSON.stringify({ phone }) });
+        setSent(true);
+      } else {
+        const data = await api<{ accessToken: string; refreshToken: string }>("/auth/customer/otp/verify", {
+          method: "POST",
+          body: JSON.stringify({ phone, otp }),
+        });
+        saveTokens(data.accessToken, data.refreshToken);
+        router.push("/location");
+      }
+    } catch (e) {
+      setErr(e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
-    <>
+    <form className="flex flex-col gap-4" onSubmit={submit}>
       <h1 className="text-xl font-bold">Login</h1>
-      <input className="rounded border border-line p-2" placeholder="Phone number" inputMode="numeric"
-        maxLength={10} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} />
-      {!sent ? (
-        <button className="rounded bg-brand p-2 text-white disabled:opacity-40" disabled={phone.length !== 10}
-          onClick={() => setSent(true)}>Send OTP</button>
-      ) : (
-        <>
-          <input className="rounded border border-line p-2" placeholder="6 digit OTP" inputMode="numeric"
-            maxLength={6} value={otp} onChange={(e) => { setOtp(e.target.value.replace(/\D/g, "")); setErr(""); }} />
-          {err && <p className="text-sm text-brand">{err}</p>}
-          <button className="rounded bg-brand p-2 text-white" onClick={verify}>Verify</button>
-        </>
+      <label className="flex flex-col gap-1 text-sm">
+        Phone number
+        <input className="rounded border border-line p-2 text-base" type="tel" autoComplete="tel-national" inputMode="numeric"
+          required pattern="[6-9][0-9]{9}" title="10 digit Indian mobile number" maxLength={10} readOnly={sent}
+          value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} />
+      </label>
+      {sent && (
+        <label className="flex flex-col gap-1 text-sm">
+          4 digit OTP
+          <input className="rounded border border-line p-2 text-base" autoComplete="one-time-code" inputMode="numeric" autoFocus
+            required pattern="[0-9]{4}" maxLength={4} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} />
+        </label>
       )}
-    </>
+      {err && <p role="alert" className="text-sm text-brand">{err}</p>}
+      <button className="rounded bg-brand p-2 text-white disabled:opacity-40" disabled={busy}>
+        {busy ? "Please wait…" : sent ? "Verify" : "Send OTP"}
+      </button>
+      {sent && (
+        <button type="button" className="text-sm underline" onClick={() => { setSent(false); setOtp(""); setErr(""); }}>
+          Change number
+        </button>
+      )}
+    </form>
   );
 }

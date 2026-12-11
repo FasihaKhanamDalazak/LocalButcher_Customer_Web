@@ -21,14 +21,42 @@ export class ApiError extends Error {
 }
 
 // shortcut: tokens live in localStorage, so an XSS bug could read them. Move to httpOnly cookies if the backend supports it.
+const listeners = new Set<() => void>();
+const changed = () => listeners.forEach((l) => l());
+
+// For useSyncExternalStore. "storage" covers a login or logout in another tab.
+export function subscribeAuth(listener: () => void) {
+  listeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+export const hasSession = () => !!localStorage.getItem(ACCESS);
+
 export function saveTokens(accessToken: string, refreshToken: string) {
   localStorage.setItem(ACCESS, accessToken);
   localStorage.setItem(REFRESH, refreshToken);
+  changed();
 }
 
 export function clearTokens() {
   localStorage.removeItem(ACCESS);
   localStorage.removeItem(REFRESH);
+  changed();
+}
+
+export async function logout() {
+  const refreshToken = localStorage.getItem(REFRESH);
+  try {
+    if (refreshToken) await api("/auth/logout", { method: "POST", body: JSON.stringify({ refreshToken }) });
+  } catch {
+    // best effort: this device is logged out even if the server can't be reached
+  } finally {
+    clearTokens();
+  }
 }
 
 async function request(path: string, init: RequestInit) {
