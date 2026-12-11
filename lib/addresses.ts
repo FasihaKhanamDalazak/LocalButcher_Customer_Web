@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "./api";
 import { useApp } from "./app-state";
 
-export type Address = { id: string; label: string; addressLine1: string; landmark?: string | null; isDefault: boolean };
+export type Address = { id: string; label: string; addressLine1: string; landmark?: string | null; isDefault: boolean; latitude: number; longitude: number };
 
 export function useAddresses() {
   const { loggedIn, addressId } = useApp();

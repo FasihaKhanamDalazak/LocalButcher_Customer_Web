@@ -2,12 +2,12 @@
 
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 import { hasSession, subscribeAuth } from "./api";
+import { addLine, emptyCart, readCart, setQty, subscribeCart, writeCart, type Line } from "./cart";
 
-export type Line = { shopId: string; productId: string; grams: number };
 type State = {
   lines: Line[];
   add: (l: Line) => void;
-  remove: (i: number) => void;
+  setQuantity: (i: number, qty: number) => void;
   clear: () => void;
   addressId: string;
   setAddressId: (id: string) => void;
@@ -16,18 +16,15 @@ type State = {
 
 const Ctx = createContext<State | null>(null);
 
-// shortcut: in-memory only, a reload empties the cart. Add localStorage when the real cart phase starts.
 export function AppState({ children }: { children: ReactNode }) {
-  const [lines, setLines] = useState<Line[]>([]);
-  const [addressId, setAddressId] = useState("");
+  const lines = useSyncExternalStore(subscribeCart, readCart, emptyCart);
   const loggedIn = useSyncExternalStore(subscribeAuth, hasSession, () => false);
-  const add = (l: Line) =>
-    // one shop per cart, like the app: a different shop replaces the cart
-    setLines((cur) => (cur.length && cur[0].shopId !== l.shopId ? [l] : [...cur, l]));
-  const remove = (i: number) => setLines((cur) => cur.filter((_, k) => k !== i));
-  const clear = () => setLines([]);
+  const [addressId, setAddressId] = useState("");
+  const add = (l: Line) => writeCart(addLine(readCart(), l));
+  const setQuantity = (i: number, qty: number) => writeCart(setQty(readCart(), i, qty));
+  const clear = () => writeCart([]);
   return (
-    <Ctx.Provider value={{ lines, add, remove, clear, addressId, setAddressId, loggedIn }}>
+    <Ctx.Provider value={{ lines, add, setQuantity, clear, addressId, setAddressId, loggedIn }}>
       {children}
     </Ctx.Provider>
   );
