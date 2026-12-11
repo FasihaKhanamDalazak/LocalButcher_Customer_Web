@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* LocalButcher brand tokens, taken from the customer app (src/theme/colors.ts). */
+@theme {
+  --color-brand: #c0392b; /* action + emphasis only */
+  --color-brand-dark: #9c2b20; /* hover */
+  --color-logo-red: #ce1310; /* only where the logo artwork sits */
+  --color-walnut: #5d3a1a;
+  --color-wood: #1e120b; /* dark sections */
+  --color-ink: #2a1b12; /* text on light */
+  --color-muted: #7d6b5e;
+  --color-cream: #fbf7f2; /* light base */
+  --color-chip: #f1e8e0;
+  --color-line: #e7dcd5;
+  --color-gold: #caa43a; /* small details only */
+
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-wood);
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-brand);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Home page motion. GSAP (components/site/Motion.tsx) animates anything carrying a data- attribute.
+   Elements start hidden here so there is no flash, and are shown outright for reduced-motion users. */
+[data-reveal], [data-hero] { opacity: 0; }
+[data-split] { visibility: hidden; }
+.split-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.sw { display: inline-block; will-change: transform; }
+.sv { display: inline-block; }
+.dots {
+  background-image: radial-gradient(rgba(93, 58, 26, 0.16) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at 30% 40%, #000 0%, transparent 70%);
+}
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(192, 57, 43, 0.55); } 100% { box-shadow: 0 0 0 14px rgba(192, 57, 43, 0); } }
+.pulse-ring { animation: pulse-ring 1.8s ease-out infinite; }
+@keyframes scroll-cue { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.scroll-cue { animation: scroll-cue 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal], [data-hero] { opacity: 1; }
+  [data-split] { visibility: visible; }
+  .pulse-ring, .scroll-cue { animation: none; }
 }
