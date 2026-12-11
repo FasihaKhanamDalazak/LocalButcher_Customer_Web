@@ -19,7 +19,7 @@ const Ctx = createContext<State | null>(null);
 // shortcut: in-memory only, a reload empties the cart. Add localStorage when the real cart phase starts.
 export function AppState({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<Line[]>([]);
-  const [addressId, setAddressId] = useState("a1");
+  const [addressId, setAddressId] = useState("");
   const loggedIn = useSyncExternalStore(subscribeAuth, hasSession, () => false);
   const add = (l: Line) =>
     // one shop per cart, like the app: a different shop replaces the cart

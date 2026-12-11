@@ -23,10 +23,6 @@ export const products: Product[] = [
 export const weights = [250, 500, 1000];
 export const slots = ["Today 6-7 pm", "Today 7-8 pm", "Tomorrow 9-10 am"];
 export const coupons: Record<string, number> = { FRESH50: 50, WELCOME100: 100 };
-export const addresses = [
-  { id: "a1", label: "Home", line: "12, 5th Cross, Indiranagar" },
-  { id: "a2", label: "Work", line: "WeWork, Koramangala" },
-];
 export const orders: Order[] = [
   { id: "ORD1001", shopId: "s1", status: "On the way", total: 380, items: "Chicken curry cut 1 kg" },
   { id: "ORD0998", shopId: "s2", status: "Delivered", total: 925, items: "Mutton curry cut 1 kg" },
