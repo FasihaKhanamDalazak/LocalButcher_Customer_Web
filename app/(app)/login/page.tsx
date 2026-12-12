@@ -21,12 +21,12 @@ export default function Login() {
         await api("/auth/customer/otp/send", { method: "POST", body: JSON.stringify({ phone }) });
         setSent(true);
       } else {
-        const data = await api<{ accessToken: string; refreshToken: string }>("/auth/customer/otp/verify", {
+        const data = await api<{ accessToken: string; refreshToken: string; user: { firstName: string | null } }>("/auth/customer/otp/verify", {
           method: "POST",
           body: JSON.stringify({ phone, otp }),
         });
         saveTokens(data.accessToken, data.refreshToken);
-        router.push("/location");
+        router.push(data.user.firstName ? "/location" : "/account"); // new customers add their name first
       }
     } catch (e) {
       setErr(e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
