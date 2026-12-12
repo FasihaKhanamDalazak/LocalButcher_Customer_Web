@@ -9,7 +9,7 @@ import { useGet } from "@/lib/use-get";
 
 type Session = { paymentSessionId: string; environment: "SANDBOX" | "PRODUCTION"; mock: boolean; freeOrder: boolean; alreadyPaid: boolean };
 type Status = "paid" | "pending" | "failed";
-const primary = "rounded bg-brand p-2 text-center text-white disabled:opacity-40";
+const primary = "btn disabled:opacity-40";
 
 export default function PayPanel({ orderId }: { orderId: string }) {
   const { loggedIn, clear } = useApp();
@@ -59,7 +59,7 @@ export default function PayPanel({ orderId }: { orderId: string }) {
 
   return (
     <>
-      <h1 className="text-xl font-bold">Order #{order.orderNumber}</h1>
+      <h1 className="page-title">Order #{order.orderNumber}</h1>
       {status === "paid" ? (
         <>
           <p role="status">Payment received. Your order is placed.</p>
@@ -77,7 +77,7 @@ export default function PayPanel({ orderId }: { orderId: string }) {
           {status === "failed" && <p role="status" className="text-brand">Payment failed.</p>}
           {error && <p role="alert" className="text-sm text-brand">{error}</p>}
           <button className={primary} disabled={busy} onClick={() => run(pay)}>{busy ? "Please wait…" : "Pay now"}</button>
-          {status && <button className="rounded border border-line p-2" disabled={busy} onClick={() => run(verify)}>Check payment status</button>}
+          {status && <button className="btn-ghost" disabled={busy} onClick={() => run(verify)}>Check payment status</button>}
           <button className="text-sm underline" disabled={busy} onClick={() => run(cancel)}>Cancel payment</button>
         </>
       )}

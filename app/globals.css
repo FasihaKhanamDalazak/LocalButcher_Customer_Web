@@ -61,3 +61,28 @@ body {
   [data-split] { visibility: visible; }
   .pulse-ring, .scroll-cue { animation: none; }
 }
+
+/* Shared building blocks for every ordering screen. */
+@utility btn {
+  @apply inline-flex items-center justify-center rounded-full bg-brand px-5 py-2.5 text-center font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-40;
+}
+@utility btn-ghost {
+  @apply inline-flex items-center justify-center rounded-full border border-line bg-white px-5 py-2.5 text-center font-semibold text-ink transition-colors hover:bg-chip disabled:cursor-not-allowed disabled:opacity-40;
+}
+@utility card {
+  @apply rounded-xl border border-line bg-white p-4 shadow-sm;
+}
+@utility field {
+  @apply rounded-lg border border-line bg-white px-3 py-2 text-base text-ink placeholder:text-muted;
+}
+@utility chip {
+  @apply rounded-full border border-line bg-white px-3 py-1 text-sm transition-colors hover:bg-chip aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white;
+}
+@utility page-title {
+  @apply font-display text-3xl font-semibold text-walnut;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}

@@ -37,22 +37,22 @@ export default function Login() {
 
   return (
     <form className="flex flex-col gap-4" onSubmit={submit}>
-      <h1 className="text-xl font-bold">Login</h1>
+      <h1 className="page-title">Login</h1>
       <label className="flex flex-col gap-1 text-sm">
         Phone number
-        <input className="rounded border border-line p-2 text-base" type="tel" autoComplete="tel-national" inputMode="numeric"
+        <input className="field" type="tel" autoComplete="tel-national" inputMode="numeric"
           required pattern="[6-9][0-9]{9}" title="10 digit Indian mobile number" maxLength={10} readOnly={sent}
           value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} />
       </label>
       {sent && (
         <label className="flex flex-col gap-1 text-sm">
           4 digit OTP
-          <input className="rounded border border-line p-2 text-base" autoComplete="one-time-code" inputMode="numeric" autoFocus
+          <input className="field" autoComplete="one-time-code" inputMode="numeric" autoFocus
             required pattern="[0-9]{4}" maxLength={4} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} />
         </label>
       )}
       {err && <p role="alert" className="text-sm text-brand">{err}</p>}
-      <button className="rounded bg-brand p-2 text-white disabled:opacity-40" disabled={busy}>
+      <button className="btn" disabled={busy}>
         {busy ? "Please wait…" : sent ? "Verify" : "Send OTP"}
       </button>
       {sent && (

@@ -13,7 +13,6 @@ import { useNow } from "@/lib/use-now";
 
 type Wallet = { referralWalletBalance: number; refundWalletBalance: number };
 type Coupon = { code: string; label: string };
-const box = "rounded border border-line bg-white p-3 text-sm";
 
 export default function Checkout() {
   const router = useRouter();
@@ -89,8 +88,8 @@ export default function Checkout() {
 
   return (
     <>
-      <h1 className="text-xl font-bold">Checkout</h1>
-      <Link href="/location" className={box}>
+      <h1 className="page-title">Checkout</h1>
+      <Link href="/location" className="card text-sm">
         {address ? <><b>{address.label}</b><br />{address.addressLine1}</> : addressError || "Choose a delivery address"}
       </Link>
 
@@ -100,17 +99,17 @@ export default function Checkout() {
       <div className="flex flex-wrap gap-2">
         {open.map((s) => (
           <button key={s.id} aria-pressed={s.id === slot?.id} onClick={() => setPicked(s.id)}
-            className={`rounded-full border px-3 py-1 text-sm ${s.id === slot?.id ? "border-brand bg-brand text-white" : "border-line"}`}>
+            className="chip">
             {clock(s.startTime)} – {clock(s.endTime)}
           </button>
         ))}
       </div>
 
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setCoupon(code.trim()); setUseWallet(false); }}>
-        <input className="flex-1 rounded border border-line p-2" aria-label="Coupon code" placeholder="Coupon code" list="coupons"
+        <input className="field flex-1" aria-label="Coupon code" placeholder="Coupon code" list="coupons"
           value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
         <datalist id="coupons">{coupons?.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}</datalist>
-        <button className="rounded border border-line px-3">Apply</button>
+        <button className="btn-ghost px-3! py-1!">Apply</button>
       </form>
       {!!wallet?.referralWalletBalance && (
         <label className="flex gap-2 text-sm">
@@ -128,7 +127,7 @@ export default function Checkout() {
       {body && !current && <p>Getting your bill…</p>}
       {current?.error && <p role="alert" className="text-brand">{current.error}</p>}
       {quote && (
-        <div className={`${box} flex flex-col gap-1`}>
+        <div className="card text-sm flex flex-col gap-1">
           {row("Items", quote.itemsTotal)}
           {row("Delivery", quote.deliveryFee)}
           {row("Handling", quote.handlingFee)}
@@ -140,7 +139,7 @@ export default function Checkout() {
         </div>
       )}
       {(blocker || placeError) && <p role="alert" className="text-sm text-brand">{blocker || placeError}</p>}
-      <button className="rounded bg-brand p-2 text-white disabled:opacity-40" disabled={busy || !address || !quote || !!blocker} onClick={place}>
+      <button className="btn" disabled={busy || !address || !quote || !!blocker} onClick={place}>
         {busy ? "Placing order…" : "Place order and pay"}
       </button>
     </>

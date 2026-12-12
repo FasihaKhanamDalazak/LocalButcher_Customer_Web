@@ -21,13 +21,13 @@ export default function Orders() {
 
   return (
     <>
-      <h1 className="text-xl font-bold">Your orders</h1>
+      <h1 className="page-title">Your orders</h1>
       {error && <p role="alert" className="text-brand">{error}</p>}
       {!data && !error && <p>Loading…</p>}
       {data?.items.length === 0 && <p>No orders {from ? "in the last 3 months" : "this week"}.</p>}
       {data?.items.map((o) => (
         <Link key={o.id} href={needsPayment(o) ? `/pay/${o.id}` : `/orders/${o.id}`}
-          className="flex justify-between gap-3 rounded border border-line bg-white p-3">
+          className="flex justify-between gap-3 card">
           <span>
             <b>{o.shop?.name}</b> <span className="text-sm text-muted">{orderNo(o.orderNumber)}</span><br />
             <span className="text-sm text-muted">{o.items.map((i) => `${i.productName} × ${i.qty}`).join(", ")}</span>

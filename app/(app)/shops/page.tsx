@@ -25,13 +25,13 @@ export default function Shops() {
 
   return (
     <>
-      <h1 className="text-xl font-bold">Shops near you</h1>
+      <h1 className="page-title">Shops near you</h1>
       {selected && <Link href="/location" className="text-sm text-muted underline">Delivering to {selected.label}: {selected.addressLine1}</Link>}
       {(addressError || error) && <p role="alert" className="text-brand">{addressError || error}</p>}
       {!shops && !addressError && !error && <p>Loading…</p>}
       {none && <p>No shop delivers to this address yet. We have noted your area.</p>}
       {shops?.map((s) => (
-        <Link key={s.id} href={`/shop/${s.id}`} className="rounded border border-line bg-white p-3">
+        <Link key={s.id} href={`/shop/${s.id}`} className="card">
           <b>{s.name}</b> {!s.isOpen && <span className="text-sm text-muted">(Closed)</span>}
           <br />
           <span className="text-sm text-muted">

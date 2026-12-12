@@ -44,13 +44,13 @@ export default function OrderView({ id }: { id: string }) {
 
   return (
     <>
-      <h1 className="text-xl font-bold">Order {orderNo(o.orderNumber)}</h1>
+      <h1 className="page-title">Order {orderNo(o.orderNumber)}</h1>
       <p className="text-sm text-muted">
         {o.shop?.name}{o.slot && ` · ${clock(o.slot.startTime)} – ${clock(o.slot.endTime)}`} · {o.orderDate}
       </p>
 
       {needsPayment(o) ? (
-        <Link href={`/pay/${o.id}`} className="rounded bg-brand p-2 text-center text-white">Payment pending: pay now</Link>
+        <Link href={`/pay/${o.id}`} className="btn">Payment pending: pay now</Link>
       ) : step >= 0 ? (
         <ol className="flex flex-wrap gap-2" aria-label="Order progress">
           {STEPS.map((s, i) => (
@@ -63,10 +63,10 @@ export default function OrderView({ id }: { id: string }) {
       )}
       {isOpen(o) && !needsPayment(o) && <p className="text-xs text-muted">This page updates by itself.</p>}
       {o.status === "OutForDelivery" && o.deliveryOtp && (
-        <p className="rounded border border-line bg-white p-3">Give this code to the delivery partner: <b className="text-lg">{o.deliveryOtp}</b></p>
+        <p className="card">Give this code to the delivery partner: <b className="text-lg">{o.deliveryOtp}</b></p>
       )}
 
-      <div className="flex flex-col gap-1 rounded border border-line bg-white p-3 text-sm">
+      <div className="flex flex-col gap-1 card text-sm">
         {o.items.map((i, k) => (
           <div key={k} className="flex justify-between">
             <span>{i.productName} · {!i.unit || i.unit.includes("kg") ? weightLabel(i.weightGrams) : i.unit.replace("per ", "")} × {i.qty}</span>
@@ -85,7 +85,7 @@ export default function OrderView({ id }: { id: string }) {
       {message && <p role="status" className="text-sm">{message}</p>}
 
       {canCancel(o) && (
-        <button className="rounded border border-line p-2 text-brand disabled:opacity-40" disabled={busy}
+        <button className="btn-ghost text-brand!" disabled={busy}
           onClick={() => confirm("Cancel this order? The money goes back to your LB Wallet.") && act(() => api(`/orders/${id}`, { method: "DELETE" }), "Order cancelled.")}>
           Cancel order
         </button>
@@ -101,7 +101,7 @@ export default function OrderView({ id }: { id: string }) {
                 className={`rounded border px-3 py-1 ${stars >= n ? "border-brand bg-brand text-white" : "border-line"}`}>★</button>
             ))}
           </div>
-          <button className="rounded border border-line p-2 disabled:opacity-40" disabled={busy || !stars}
+          <button className="btn-ghost" disabled={busy || !stars}
             onClick={() => act(() => api(`/orders/${id}/rating`, { method: "POST", body: JSON.stringify({ rating: stars }) }), "Thanks for rating!")}>
             Submit rating
           </button>

@@ -7,7 +7,6 @@ import { api } from "@/lib/api";
 import { useApp } from "@/lib/app-state";
 
 type Pin = { latitude: number; longitude: number; accuracy: number };
-const field = "rounded border border-line p-2 text-base";
 
 export default function Location() {
   const { loggedIn, setAddressId } = useApp();
@@ -65,12 +64,12 @@ export default function Location() {
 
   return (
     <>
-      <h1 className="text-xl font-bold">Deliver to</h1>
+      <h1 className="page-title">Deliver to</h1>
       {error && <p role="alert" className="text-sm text-brand">{error}</p>}
       {!list && !error && <p>Loading…</p>}
       {list?.length === 0 && <p>No saved addresses yet. Add one below.</p>}
       {list?.map((a) => (
-        <div key={a.id} className="flex items-start gap-3 rounded border border-line bg-white p-3">
+        <div key={a.id} className="flex items-start gap-3 card">
           <label className="flex flex-1 gap-3">
             <input type="radio" name="addr" checked={selected?.id === a.id} onChange={() => setAddressId(a.id)} />
             <span><b>{a.label}</b><br />{a.addressLine1}{a.landmark && `, ${a.landmark}`}</span>
@@ -81,26 +80,26 @@ export default function Location() {
           </button>
         </div>
       ))}
-      {selected && <Link href="/shops" className="rounded bg-brand p-2 text-center text-white">Deliver here</Link>}
+      {selected && <Link href="/shops" className="btn">Deliver here</Link>}
 
-      <form className="flex flex-col gap-2 rounded border border-line p-3" onSubmit={save}>
+      <form className="card flex flex-col gap-2" onSubmit={save}>
         <h2 className="font-bold">Add an address</h2>
         <p className="text-sm text-muted">Be at the delivery spot when you add it.</p>
-        <button type="button" className={`${field} bg-white`} onClick={locate}>Use my current location</button>
+        <button type="button" className="btn-ghost" onClick={locate}>Use my current location</button>
         {pin && <p role="status" className="text-sm text-muted">Location captured, accurate to about {pin.accuracy} m.</p>}
         <label className="flex flex-col gap-1 text-sm">
           Save as
-          <select name="label" className={field}><option>Home</option><option>Work</option><option>Other</option></select>
+          <select name="label" className="field"><option>Home</option><option>Work</option><option>Other</option></select>
         </label>
         <label className="flex flex-col gap-1 text-sm">
           Flat, building and street
-          <input name="addressLine1" className={field} required autoComplete="street-address" />
+          <input name="addressLine1" className="field" required autoComplete="street-address" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           Landmark (optional)
-          <input name="landmark" className={field} />
+          <input name="landmark" className="field" />
         </label>
-        <button className="rounded bg-brand p-2 text-white disabled:opacity-40" disabled={busy}>Save address</button>
+        <button className="btn" disabled={busy}>Save address</button>
       </form>
     </>
   );

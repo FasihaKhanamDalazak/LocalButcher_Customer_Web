@@ -8,8 +8,6 @@ import { inr } from "@/lib/format";
 import type { Product, Shop } from "@/lib/shop-types";
 import { useGet } from "@/lib/use-get";
 
-const chip = (on: boolean) => `rounded-full border px-3 py-1 text-sm ${on ? "border-brand bg-brand text-white" : "border-line"}`;
-
 function ProductCard({ shopId, product: p, open }: { shopId: string; product: Product; open: boolean }) {
   const { lines, add } = useApp();
   const [grams, setGrams] = useState(WEIGHTS[0]);
@@ -27,7 +25,7 @@ function ProductCard({ shopId, product: p, open }: { shopId: string; product: Pr
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded border border-line bg-white p-3">
+    <div className="card flex flex-col gap-2">
       <p>
         <span aria-hidden>{p.icon} </span><b>{p.name}</b> {p.tag && <span className="text-sm text-gold">{p.tag}</span>}
       </p>
@@ -35,7 +33,7 @@ function ProductCard({ shopId, product: p, open }: { shopId: string; product: Pr
       {unitType === "weight" && (
         <div className="flex gap-2">
           {WEIGHTS.map((w) => (
-            <button key={w} className={chip(grams === w)} aria-pressed={grams === w} onClick={() => setGrams(w)}>
+            <button key={w} className="chip" aria-pressed={grams === w} onClick={() => setGrams(w)}>
               {w >= 1000 ? `${w / 1000} kg` : `${w} g`}
             </button>
           ))}
@@ -43,7 +41,7 @@ function ProductCard({ shopId, product: p, open }: { shopId: string; product: Pr
       )}
       <div className="flex items-center justify-between">
         <b>{inr(lineTotal(line))}{unitType !== "weight" && ` / ${unitType}`}</b>
-        <button className="rounded bg-brand px-4 py-1 text-white disabled:opacity-40" disabled={!available}
+        <button className="btn px-4! py-1.5!" disabled={!available}
           aria-label={`Add ${p.name}`} onClick={addToCart}>
           {!p.isInStock ? "Out of stock" : inCart ? `Add (${inCart} in cart)` : "Add"}
         </button>
@@ -64,11 +62,11 @@ export default function Menu({ shopId }: { shopId: string }) {
   const categories = ["All", ...new Set(products.map((p) => p.category))];
   return (
     <>
-      <h1 className="text-xl font-bold">{shop.name}</h1>
+      <h1 className="page-title">{shop.name}</h1>
       <p className="text-sm text-muted">{shop.area}{shop.rating != null && ` · ★ ${shop.rating}`} · {shop.isOpen ? "Open" : "Closed"}</p>
       <div className="sticky top-0 flex flex-wrap gap-2 bg-cream py-2">
         {categories.map((c) => (
-          <button key={c} className={chip(category === c)} aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>
+          <button key={c} className="chip" aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>
         ))}
       </div>
       {!products.length && <p>This shop has no items right now.</p>}
@@ -76,7 +74,7 @@ export default function Menu({ shopId }: { shopId: string }) {
         <ProductCard key={p.productId} shopId={shopId} product={p} open={shop.isOpen} />
       ))}
       {lines.length > 0 && (
-        <Link href="/cart" className="sticky bottom-3 rounded bg-walnut p-3 text-center text-white">
+        <Link href="/cart" className="btn sticky bottom-20 bg-walnut! hover:bg-wood! md:bottom-4">
           View cart · {inr(lines.reduce((s, l) => s + lineTotal(l), 0))}
         </Link>
       )}

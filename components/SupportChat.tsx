@@ -43,19 +43,19 @@ export default function SupportChat({ id }: { id: string }) {
   return (
     <>
       <Link href="/support" className="text-sm underline">All requests</Link>
-      <h1 className="text-xl font-bold">Support chat</h1>
+      <h1 className="page-title">Support chat</h1>
       <div role="log" aria-live="polite" className="flex flex-col gap-2">
         {messages.map((m) => (
-          <div key={m.id} className={`max-w-[75%] rounded p-2 text-sm ${m.senderType === "customer" ? "self-end bg-brand text-white" : "bg-chip"}`}>
+          <div key={m.id} className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${m.senderType === "customer" ? "self-end bg-brand text-white" : "bg-chip"}`}>
             {m.body}
             {m.imageUrl && <a href={m.imageUrl} target="_blank" rel="noreferrer" className="block underline">Photo</a>}
           </div>
         ))}
       </div>
       <form className="flex gap-2" onSubmit={send}>
-        <input className="flex-1 rounded border border-line p-2" aria-label="Message" placeholder="Type a message" maxLength={2000}
+        <input className="field flex-1" aria-label="Message" placeholder="Type a message" maxLength={2000}
           value={text} onChange={(e) => setText(e.target.value)} />
-        <button className="rounded bg-brand px-3 text-white disabled:opacity-40" disabled={busy}>Send</button>
+        <button className="btn px-4!" disabled={busy}>Send</button>
       </form>
       {sendError && <p role="alert" className="text-sm text-brand">{sendError}</p>}
     </>
