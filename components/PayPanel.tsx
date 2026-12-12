@@ -63,7 +63,7 @@ export default function PayPanel({ orderId }: { orderId: string }) {
       {status === "paid" ? (
         <>
           <p role="status">Payment received. Your order is placed.</p>
-          <Link href="/shops" className={primary}>Back to shops</Link>
+          <Link href={`/orders/${orderId}`} className={primary}>Track your order</Link>
         </>
       ) : status === "released" ? (
         <>
