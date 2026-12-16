@@ -15,7 +15,7 @@
   --color-gold: #caa43a; /* small details only */
 
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-display: var(--font-jakarta), system-ui, sans-serif; /* one family, as in the app */
 }
 
 html {
@@ -79,7 +79,12 @@ body {
   @apply rounded-full border border-line bg-white px-3 py-1 text-sm transition-colors hover:bg-chip aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white;
 }
 @utility page-title {
-  @apply font-display text-3xl font-semibold text-walnut;
+  @apply text-3xl font-extrabold tracking-tight text-walnut;
+}
+
+/* A closed shop's rolled-down shutter. */
+@utility shutter {
+  background: repeating-linear-gradient(180deg, var(--color-walnut) 0 9px, var(--color-wood) 9px 11px);
 }
 
 :focus-visible {

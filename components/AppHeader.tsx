@@ -26,8 +26,8 @@ export default function AppHeader() {
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-line bg-cream/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center gap-6 px-4 py-3">
-          <Link href="/" className="font-display text-2xl font-semibold text-brand">LocalButcher</Link>
+        <div className="mx-auto flex max-w-3xl items-center gap-6 px-4 py-3">
+          <Link href="/" className="text-2xl font-extrabold tracking-tight text-brand">LocalButcher</Link>
           <nav aria-label="Main" className="hidden flex-1 gap-6 text-sm md:flex">
             {links.map(([href, label]) => (
               <Link key={href} href={href} aria-current={current(path, href) ? "page" : undefined}
