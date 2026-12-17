@@ -9,7 +9,7 @@ import { useGet } from "@/lib/use-get";
 
 type Session = { paymentSessionId: string; environment: "SANDBOX" | "PRODUCTION"; mock: boolean; freeOrder: boolean; alreadyPaid: boolean };
 type Status = "paid" | "pending" | "failed";
-const primary = "btn disabled:opacity-40";
+const primary = "btn py-3.5 text-lg";
 
 export default function PayPanel({ orderId }: { orderId: string }) {
   const { loggedIn, clear } = useApp();
@@ -53,13 +53,16 @@ export default function PayPanel({ orderId }: { orderId: string }) {
     return res.status === "paid" || res.status === "pending" ? res.status : "released";
   };
 
-  if (!loggedIn) return <p><Link href="/login" className="underline">Log in</Link> to pay for your order.</p>;
-  if (loadError) return <p role="alert" className="text-brand">{loadError}</p>;
-  if (!order) return <p>Loading…</p>;
+  if (!loggedIn) return <div className="flex flex-col items-start gap-3 py-10"><h1 className="page-title">Log in to pay for your order</h1><Link href="/login" className="btn">Log in</Link></div>;
+  if (loadError) return <p role="alert" className="notice">{loadError}</p>;
+  if (!order) return <div role="status" aria-label="Loading order" className="h-48 animate-pulse rounded-xl bg-chip" />;
 
   return (
     <>
-      <h1 className="page-title">Order #{order.orderNumber}</h1>
+      <div className={`rounded-t-3xl rounded-b-lg p-6 pt-12 text-cream ${status === "paid" ? "bg-[#2E7D32]" : status === "released" ? "shutter" : "bg-brand"}`}>
+        <h1 className="text-3xl font-extrabold tracking-tight">{status === "paid" ? "Order placed" : status === "released" ? "Payment cancelled" : `Pay for order #${order.orderNumber}`}</h1>
+        <p className="mt-1 text-cream/85">{status === "paid" ? `Order #${order.orderNumber}` : `To pay ${inr(order.totalPaid)}`}</p>
+      </div>
       {status === "paid" ? (
         <>
           <p role="status">Payment received. Your order is placed.</p>
@@ -72,13 +75,13 @@ export default function PayPanel({ orderId }: { orderId: string }) {
         </>
       ) : (
         <>
-          <p>To pay: <b>{inr(order.totalPaid)}</b></p>
-          {status === "pending" && <p role="status">Payment not confirmed yet. If money left your account, check again before paying.</p>}
-          {status === "failed" && <p role="status" className="text-brand">Payment failed.</p>}
-          {error && <p role="alert" className="text-sm text-brand">{error}</p>}
+          
+          {status === "pending" && <p role="status" className="notice">Payment not confirmed yet. If money left your account, check again before paying.</p>}
+          {status === "failed" && <p role="status" className="notice">Payment failed. You can try again.</p>}
+          {error && <p role="alert" className="notice">{error}</p>}
           <button className={primary} disabled={busy} onClick={() => run(pay)}>{busy ? "Please wait…" : "Pay now"}</button>
           {status && <button className="btn-ghost" disabled={busy} onClick={() => run(verify)}>Check payment status</button>}
-          <button className="text-sm underline" disabled={busy} onClick={() => run(cancel)}>Cancel payment</button>
+          <button className="text-sm font-semibold text-muted underline" disabled={busy} onClick={() => run(cancel)}>Cancel payment</button>
         </>
       )}
     </>

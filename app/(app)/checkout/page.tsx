@@ -62,8 +62,8 @@ export default function Checkout() {
     };
   }, [body, key]);
 
-  if (!loggedIn) return <p><Link href="/login" className="underline">Log in</Link> to check out.</p>;
-  if (!lines.length) return <p>Your cart is empty. <Link href="/shops" className="underline">Browse shops</Link></p>;
+  if (!loggedIn) return <Empty title="Log in to check out" href="/login" action="Log in" />;
+  if (!lines.length) return <Empty title="Your cart is empty" href="/shops" action="Browse shops" />;
 
   const current = result?.key === key ? result : undefined;
   const quote = current?.quote;
@@ -84,18 +84,20 @@ export default function Checkout() {
   }
 
   const row = (label: string, amount: number, sign = "") =>
-    amount > 0 && <div className="flex justify-between"><span>{label}</span><span>{sign}{inr(amount)}</span></div>;
+    amount > 0 && <div className="flex justify-between"><span>{label}</span><span className="tabular-nums">{sign}{inr(amount)}</span></div>;
 
   return (
     <>
       <h1 className="page-title">Checkout</h1>
-      <Link href="/location" className="card text-sm">
-        {address ? <><b>{address.label}</b><br />{address.addressLine1}</> : addressError || "Choose a delivery address"}
+      <h2 className="label">Deliver to</h2>
+      <Link href="/location" className="card flex items-center justify-between gap-3 text-sm">
+        {address ? <span><b>{address.label}</b><br />{address.addressLine1}</span> : <span>{addressError || "Choose a delivery address"}</span>}
+        <span className="shrink-0 font-semibold text-brand">Change</span>
       </Link>
 
-      <h2 className="font-bold">Delivery slot (today)</h2>
-      {slotError && <p role="alert" className="text-brand">{slotError}</p>}
-      {slots && !open.length && <p>All of today’s slots are closed. Please try again tomorrow.</p>}
+      <h2 className="label">Delivery slot today</h2>
+      {slotError && <p role="alert" className="notice">{slotError}</p>}
+      {slots && !open.length && <p className="notice">All of today’s slots are closed. Please try again tomorrow.</p>}
       <div className="flex flex-wrap gap-2">
         {open.map((s) => (
           <button key={s.id} aria-pressed={s.id === slot?.id} onClick={() => setPicked(s.id)}
@@ -105,11 +107,12 @@ export default function Checkout() {
         ))}
       </div>
 
+      <h2 className="label">Offers</h2>
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setCoupon(code.trim()); setUseWallet(false); }}>
         <input className="field flex-1" aria-label="Coupon code" placeholder="Coupon code" list="coupons"
           value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
         <datalist id="coupons">{coupons?.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}</datalist>
-        <button className="btn-ghost px-3! py-1!">Apply</button>
+        <button className="btn-ghost">Apply</button>
       </form>
       {!!wallet?.referralWalletBalance && (
         <label className="flex gap-2 text-sm">
@@ -124,10 +127,10 @@ export default function Checkout() {
         </label>
       )}
 
-      {body && !current && <p>Getting your bill…</p>}
-      {current?.error && <p role="alert" className="text-brand">{current.error}</p>}
+      {body && !current && <div role="status" aria-label="Getting your bill" className="h-40 animate-pulse rounded-xl bg-chip" />}
+      {current?.error && <p role="alert" className="notice">{current.error}</p>}
       {quote && (
-        <div className="card text-sm flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5 rounded-xl bg-wood px-5 py-4 text-sm text-cream">
           {row("Items", quote.itemsTotal)}
           {row("Delivery", quote.deliveryFee)}
           {row("Handling", quote.handlingFee)}
@@ -135,13 +138,22 @@ export default function Checkout() {
           {row("Coupon", quote.couponDiscount, "−")}
           {row("LB Wallet", quote.referralWalletDiscount, "−")}
           {row("Refund balance", quote.refundWalletDiscount, "−")}
-          <div className="flex justify-between border-t border-line pt-1 font-bold"><span>To pay</span><span>{inr(quote.totalPaid)}</span></div>
+          <div className="mt-2 flex justify-between border-t border-cream/20 pt-3 text-xl font-extrabold"><span>To pay</span><span className="tabular-nums">{inr(quote.totalPaid)}</span></div>
         </div>
       )}
-      {(blocker || placeError) && <p role="alert" className="text-sm text-brand">{blocker || placeError}</p>}
-      <button className="btn" disabled={busy || !address || !quote || !!blocker} onClick={place}>
+      {(blocker || placeError) && <p role="alert" className="notice">{blocker || placeError}</p>}
+      <button className="btn py-3.5 text-lg" disabled={busy || !address || !quote || !!blocker} onClick={place}>
         {busy ? "Placing order…" : "Place order and pay"}
       </button>
     </>
+  );
+}
+
+function Empty({ title, href, action }: { title: string; href: string; action: string }) {
+  return (
+    <div className="flex flex-col items-start gap-3 py-10">
+      <h1 className="page-title">{title}</h1>
+      <Link href={href} className="btn">{action}</Link>
+    </div>
   );
 }

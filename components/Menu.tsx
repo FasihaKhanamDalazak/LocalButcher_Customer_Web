@@ -48,10 +48,10 @@ function ProductRow({ shopId, product: p, open }: { shopId: string; product: Pro
         {!p.isInStock ? (
           <span className="text-sm font-semibold text-muted">Out of stock</span>
         ) : qty > 0 ? (
-          <div className="flex items-center rounded-full bg-brand text-white" role="group" aria-label={`${p.name} quantity`}>
-            <button className="size-10 text-xl" aria-label={`Remove one ${p.name}`} onClick={() => setQuantity(at, qty - 1)}>−</button>
-            <span className="w-6 text-center font-bold tabular-nums" aria-live="polite">{qty}</span>
-            <button className="size-10 text-xl" aria-label={`Add one more ${p.name}`} onClick={() => setQuantity(at, qty + 1)}>+</button>
+          <div className="stepper" role="group" aria-label={`${p.name} quantity`}>
+            <button aria-label={`Remove one ${p.name}`} onClick={() => setQuantity(at, qty - 1)}>−</button>
+            <span aria-live="polite">{qty}</span>
+            <button aria-label={`Add one more ${p.name}`} onClick={() => setQuantity(at, qty + 1)}>+</button>
           </div>
         ) : (
           <button className="btn px-6!" disabled={!available} aria-label={`Add ${p.name}`} onClick={addToCart}>Add</button>
@@ -93,7 +93,7 @@ export default function Menu({ shopId }: { shopId: string }) {
         ))}
       </div>
       {!products.length && <p className="py-6 text-muted">This shop has no items right now. Try another shop.</p>}
-      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+      <ul className="panel">
         {products.filter((p) => category === "All" || p.category === category).map((p) => (
           <ProductRow key={p.productId} shopId={shopId} product={p} open={shop.isOpen} />
         ))}
