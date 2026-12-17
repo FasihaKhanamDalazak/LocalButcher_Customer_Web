@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LoginPrompt from "@/components/LoginPrompt";
 import { useState, type FormEvent } from "react";
 import { useAddresses } from "@/lib/addresses";
 import { api } from "@/lib/api";
@@ -14,7 +15,7 @@ export default function Location() {
   const [pin, setPin] = useState<Pin>();
   const [busy, setBusy] = useState(false);
 
-  if (!loggedIn) return <p><Link href="/login" className="underline">Log in</Link> to see your addresses.</p>;
+  if (!loggedIn) return <LoginPrompt to="see your addresses" />;
 
   function locate() {
     setError("");
@@ -65,25 +66,25 @@ export default function Location() {
   return (
     <>
       <h1 className="page-title">Deliver to</h1>
-      {error && <p role="alert" className="text-sm text-brand">{error}</p>}
-      {!list && !error && <p>Loading…</p>}
-      {list?.length === 0 && <p>No saved addresses yet. Add one below.</p>}
+      {error && <p role="alert" className="notice">{error}</p>}
+      {!list && !error && <div role="status" aria-label="Loading addresses" className="h-24 animate-pulse rounded-xl bg-chip" />}
+      {list?.length === 0 && <p className="text-muted">No saved addresses yet. Add one below.</p>}
       {list?.map((a) => (
-        <div key={a.id} className="flex items-start gap-3 card">
+        <div key={a.id} className={`flex items-start gap-3 rounded-xl border bg-white p-4 ${selected?.id === a.id ? "border-brand ring-1 ring-brand" : "border-line"}`}>
           <label className="flex flex-1 gap-3">
-            <input type="radio" name="addr" checked={selected?.id === a.id} onChange={() => setAddressId(a.id)} />
+            <input type="radio" name="addr" className="mt-1 accent-brand" checked={selected?.id === a.id} onChange={() => setAddressId(a.id)} />
             <span><b>{a.label}</b><br />{a.addressLine1}{a.landmark && `, ${a.landmark}`}</span>
           </label>
-          <button className="text-sm text-brand underline" disabled={busy} aria-label={`Delete ${a.label} address`}
+          <button className="text-sm font-semibold text-brand hover:underline" disabled={busy} aria-label={`Delete ${a.label} address`}
             onClick={() => confirm("Delete this address?") && run(() => api(`/customer/addresses/${a.id}`, { method: "DELETE" }))}>
             Delete
           </button>
         </div>
       ))}
-      {selected && <Link href="/shops" className="btn">Deliver here</Link>}
+      {selected && <Link href="/shops" className="btn py-3.5 text-lg">Deliver here</Link>}
 
       <form className="card flex flex-col gap-2" onSubmit={save}>
-        <h2 className="font-bold">Add an address</h2>
+        <h2 className="label">Add an address</h2>
         <p className="text-sm text-muted">Be at the delivery spot when you add it.</p>
         <button type="button" className="btn-ghost" onClick={locate}>Use my current location</button>
         {pin && <p role="status" className="text-sm text-muted">Location captured, accurate to about {pin.accuracy} m.</p>}

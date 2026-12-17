@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LoginPrompt from "@/components/LoginPrompt";
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { useApp } from "@/lib/app-state";
@@ -20,9 +21,9 @@ export default function SupportChat({ id }: { id: string }) {
     if (lastId) api(`/customer/support/threads/${id}/read`, { method: "PATCH" }).catch(() => {});
   }, [id, lastId]);
 
-  if (!loggedIn) return <p><Link href="/login" className="underline">Log in</Link> to contact support.</p>;
-  if (error) return <p role="alert" className="text-brand">{error}</p>;
-  if (!messages) return <p>Loading…</p>;
+  if (!loggedIn) return <LoginPrompt to="contact support" />;
+  if (error) return <p role="alert" className="notice">{error}</p>;
+  if (!messages) return <div role="status" aria-label="Loading chat" className="h-48 animate-pulse rounded-xl bg-chip" />;
 
   async function send(e: FormEvent) {
     e.preventDefault();
@@ -42,11 +43,11 @@ export default function SupportChat({ id }: { id: string }) {
 
   return (
     <>
-      <Link href="/support" className="text-sm underline">All requests</Link>
+      <Link href="/support" className="text-sm font-semibold text-brand hover:underline">All requests</Link>
       <h1 className="page-title">Support chat</h1>
       <div role="log" aria-live="polite" className="flex flex-col gap-2">
         {messages.map((m) => (
-          <div key={m.id} className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${m.senderType === "customer" ? "self-end bg-brand text-white" : "bg-chip"}`}>
+          <div key={m.id} className={`max-w-[80%] rounded-2xl px-4 py-2.5 ${m.senderType === "customer" ? "self-end rounded-br-sm bg-brand text-white" : "self-start rounded-bl-sm bg-chip"}`}>
             {m.body}
             {m.imageUrl && <a href={m.imageUrl} target="_blank" rel="noreferrer" className="block underline">Photo</a>}
           </div>
@@ -55,9 +56,9 @@ export default function SupportChat({ id }: { id: string }) {
       <form className="flex gap-2" onSubmit={send}>
         <input className="field flex-1" aria-label="Message" placeholder="Type a message" maxLength={2000}
           value={text} onChange={(e) => setText(e.target.value)} />
-        <button className="btn px-4!" disabled={busy}>Send</button>
+        <button className="btn" disabled={busy}>Send</button>
       </form>
-      {sendError && <p role="alert" className="text-sm text-brand">{sendError}</p>}
+      {sendError && <p role="alert" className="notice">{sendError}</p>}
     </>
   );
 }

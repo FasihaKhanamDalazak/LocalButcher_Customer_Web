@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LoginPrompt from "@/components/LoginPrompt";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
@@ -22,7 +23,7 @@ export default function Support() {
   const from = now ? new Date(now * 1000 - 90 * 86_400_000).toISOString().slice(0, 10) : "";
   const { data: orders } = useGet<{ items: Order[] }>(loggedIn && from && needsOrder(category) ? `/orders?limit=50&from=${from}` : undefined);
 
-  if (!loggedIn) return <p><Link href="/login" className="underline">Log in</Link> to contact support.</p>;
+  if (!loggedIn) return <LoginPrompt to="contact support" />;
 
   async function create(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,17 +48,19 @@ export default function Support() {
 
   return (
     <>
-      <h1 className="page-title">Support</h1>
-      {listError && <p role="alert" className="text-brand">{listError}</p>}
+      <h1 className="page-title">Help and support</h1>
+      {listError && <p role="alert" className="notice">{listError}</p>}
+      <ul className="panel empty:hidden">
       {threads?.map((t) => (
-        <Link key={t.id} href={`/support/${t.id}`} className="flex justify-between card">
+        <li key={t.id}><Link href={`/support/${t.id}`} className="flex justify-between gap-3 px-5 py-4 transition-colors hover:bg-chip">
           <span><b>{t.categoryLabel}</b>{t.orderNumber && <span className="text-sm text-muted"> · {orderNo(t.orderNumber)}</span>}</span>
-          <span className="rounded-full bg-chip px-2 py-0.5 text-xs">{STATUS_LABEL[t.status] ?? t.status}</span>
-        </Link>
+          <span className="rounded-full bg-chip px-2.5 py-0.5 text-xs font-semibold text-walnut">{STATUS_LABEL[t.status] ?? t.status}</span>
+        </Link></li>
       ))}
+      </ul>
 
       <form className="card flex flex-col gap-2" onSubmit={create}>
-        <h2 className="font-bold">New request</h2>
+        <h2 className="label">New request</h2>
         <label className="flex flex-col gap-1 text-sm">
           What is it about?
           <select className="field" value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -78,7 +81,7 @@ export default function Support() {
           Tell us what happened
           <textarea name="body" className="field" rows={4} required minLength={5} maxLength={2000} />
         </label>
-        {error && <p role="alert" className="text-sm text-brand">{error}</p>}
+        {error && <p role="alert" className="notice">{error}</p>}
         <button className="btn" disabled={busy}>{busy ? "Sending…" : "Send"}</button>
       </form>
     </>
