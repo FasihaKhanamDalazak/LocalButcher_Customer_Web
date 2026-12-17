@@ -1,3 +1,5 @@
+import Image from "next/image";
+import Link from "next/link";
 import FAQSection from "@/components/site/FAQSection";
 import HeroLive from "@/components/site/HeroLive";
 import Motion from "@/components/site/Motion";
@@ -8,10 +10,10 @@ import { getHomeData } from "@/lib/lb-api";
 
 // Categories and item names come from the backend: MEAT_CATEGORIES, WEIGHT_OPTIONS_G and the product catalog seed.
 const CATEGORIES = [
-  { name: "Poultry", sold: "By weight: 500 g, 750 g or 1 kg", items: ["Chicken Curry Cut", "Chicken Boneless", "Chicken Drumsticks", "Chicken Wings", "Chicken Keema"] },
-  { name: "Meat", sold: "By weight: 500 g, 750 g or 1 kg", items: ["Mutton Curry Cut", "Mutton Boneless", "Mutton Chops", "Mutton Keema", "Mutton Liver"] },
-  { name: "Seafood", sold: "By weight: 500 g, 750 g or 1 kg", items: ["Rohu Fish", "Catla Fish", "Prawns Medium", "Prawns Tiger", "Crab"] },
-  { name: "Eggs", sold: "By the pack: 6, 12 or 30", items: ["Eggs 6-Pack", "Eggs 12-Pack", "Eggs 30-Tray", "Country Eggs 6-Pack"] },
+  { name: "Poultry", img: "/images/chicken_hero.png", tile: "bg-wood", sold: "By weight: 500 g, 750 g or 1 kg", items: ["Chicken Curry Cut", "Chicken Boneless", "Chicken Drumsticks", "Chicken Wings", "Chicken Keema"] },
+  { name: "Meat", img: "", tile: "bg-walnut", sold: "By weight: 500 g, 750 g or 1 kg", items: ["Mutton Curry Cut", "Mutton Boneless", "Mutton Chops", "Mutton Keema", "Mutton Liver"] },
+  { name: "Seafood", img: "/images/fish_hero.png", tile: "bg-wood", sold: "By weight: 500 g, 750 g or 1 kg", items: ["Rohu Fish", "Catla Fish", "Prawns Medium", "Prawns Tiger", "Crab"] },
+  { name: "Eggs", img: "", tile: "bg-brand", sold: "By the pack: 6, 12 or 30", items: ["Eggs 6-Pack", "Eggs 12-Pack", "Eggs 30-Tray", "Country Eggs 6-Pack"] },
 ];
 
 // Each point maps to something the backend really does: per-shop delivery radius, delivery slots,
@@ -32,8 +34,7 @@ const STEPS = [
   ["Follow it to your door", "Your order moves from placed to accepted to delivered, and you can see each step as it happens."],
 ];
 
-const EYEBROW = "text-sm font-semibold uppercase tracking-widest text-brand";
-const H2 = "font-display text-4xl font-semibold text-balance md:text-5xl";
+const H2 = "text-3xl font-extrabold tracking-tight text-balance md:text-5xl";
 
 export default async function Home() {
   const { config, slots, links, support } = await getHomeData();
@@ -52,84 +53,69 @@ export default async function Home() {
       <Motion />
       <SiteHeader />
       <main>
-        {/* Hero: one composition. The dial behind it is the real day of delivery windows. */}
-        <section data-hero-section className="relative isolate overflow-hidden" style={{ background: "radial-gradient(640px circle at var(--sx, 30%) var(--sy, 320px), rgba(192,57,43,0.10), transparent 62%)" }}>
-          <div className="dots absolute inset-0 -z-10" />
-          <div data-hero-content className="mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-6xl flex-col justify-center px-5 py-16">
-            <p data-hero data-scramble className={EYEBROW}>Fresh meat, never frozen</p>
-            <h1 data-split="hero" className="mt-6 max-w-5xl font-display text-[clamp(3rem,8.6vw,7.75rem)] font-semibold leading-[0.95] tracking-tight text-ink">
-              From your butcher to your <em className="text-brand">kitchen.</em>
+        {/* Hero: say what it is, then send people to the shops. */}
+        <section data-hero-section className="relative isolate overflow-hidden bg-wood text-cream">
+          <Image src="/images/chicken_hero.png" alt="" fill priority sizes="100vw" className="-z-10 object-cover object-[75%_50%] opacity-60 md:opacity-100 md:[mask-image:linear-gradient(to_right,transparent_25%,black_70%)]" />
+          <div data-hero-content className="mx-auto flex min-h-[min(640px,calc(100svh-4.5rem))] max-w-6xl flex-col justify-center px-5 py-16">
+            <h1 data-split="hero" className="max-w-2xl text-[clamp(2.5rem,6.4vw,5.25rem)] font-extrabold leading-[1.02] tracking-tight">
+              Fresh meat from the butcher down your street.
             </h1>
-            <p data-hero className="mt-8 max-w-xl text-lg text-muted">
-              Order chicken, mutton, seafood and eggs from butcher shops near you. Cut to order and delivered in the window you choose.
+            <p data-hero className="mt-6 max-w-md text-lg text-cream/80">
+              Chicken, mutton, seafood and eggs, cut to order and delivered in the window you choose. Never frozen.
             </p>
-            <div data-hero className="mt-8 flex flex-wrap gap-4">
-              <a data-magnetic href="#app" className="rounded-full bg-brand px-8 py-4 font-semibold text-white transition-colors hover:bg-brand-dark">Get the app</a>
-              <a data-magnetic href="#how" className="rounded-full border border-ink/20 bg-white/60 px-8 py-4 font-semibold text-ink backdrop-blur transition-colors hover:border-brand hover:text-brand">See how it works</a>
-            </div>
-            <div data-hero className="mt-10"><HeroLive slots={slots} /></div>
-          </div>
-          <div aria-hidden className="absolute bottom-6 left-1/2 hidden h-12 w-px -translate-x-1/2 overflow-hidden md:block"><div className="scroll-cue h-full w-full bg-ink/40" /></div>
-        </section>
-
-        {/* Why LocalButcher */}
-        <section id="why" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24">
-          <p className={EYEBROW} data-scramble>Why LocalButcher</p>
-          <h2 data-split className={`mt-4 max-w-3xl ${H2}`}>Local shops. Honest prices. Fresh meat.</h2>
-          <div className="mt-12 grid gap-5 lg:grid-cols-3">
-            {WHY.map((w, i) => (
-              <article
-                key={w.title}
-                data-reveal
-                data-tilt
-                className={`group relative overflow-hidden rounded-3xl p-8 ${i === 0 ? "bg-walnut text-cream lg:col-span-2 lg:p-10" : i === 5 ? "bg-chip lg:col-span-3" : "border border-line bg-white"}`}
-              >
-                <span aria-hidden className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" style={{ background: "radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(202,164,58,0.22), transparent 65%)" }} />
-                <p className={`relative text-xs font-semibold uppercase tracking-widest ${i === 0 ? "text-gold" : "text-brand"}`}>{w.label}</p>
-                <h3 className={`relative mt-4 font-display font-semibold text-balance ${i === 0 ? "text-4xl lg:text-5xl" : "text-2xl"}`}>{w.title}</h3>
-                <p className={`relative mt-4 max-w-xl ${i === 0 ? "text-lg text-cream/80" : "text-muted"}`}>{w.body}</p>
-              </article>
-            ))}
+            <Link data-hero href="/shops" className="mt-8 flex max-w-xl items-center gap-3 rounded-2xl bg-white p-2 pl-5 text-ink shadow-lg">
+              <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-brand" />
+              <span className="flex-1 truncate text-muted">Choose your delivery address</span>
+              <span className="rounded-xl bg-brand px-5 py-3 font-bold text-white">Find butchers</span>
+            </Link>
+            <div data-hero className="mt-6"><HeroLive slots={slots} /></div>
           </div>
         </section>
 
-        {/* What you can order */}
-        <section id="categories" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-24">
-          <h2 data-split className={`max-w-2xl ${H2}`}>Four things, sold the way you cook them.</h2>
-          <p data-reveal className="mt-4 max-w-xl text-muted">Prices differ from shop to shop, so we show them inside each shop, not here.</p>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2">
+        {/* Categories lead straight into the shops */}
+        <section id="categories" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+          <h2 data-split className={`max-w-2xl ${H2}`}>What are you cooking today?</h2>
+          <p data-reveal className="mt-3 max-w-xl text-muted">Prices differ from shop to shop, so you see them inside each shop.</p>
+          <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {CATEGORIES.map((c) => (
-              <article key={c.name} data-reveal data-tilt className="group relative overflow-hidden rounded-3xl border border-line bg-white p-8 transition-colors duration-500 hover:border-walnut hover:bg-walnut hover:text-cream">
-                <span aria-hidden className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" style={{ background: "radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(202,164,58,0.28), transparent 65%)" }} />
-                <h3 className="relative font-display text-4xl font-semibold">{c.name}</h3>
-                <p className="relative mt-1 text-sm text-muted transition-colors duration-500 group-hover:text-gold">{c.sold}</p>
-                <ul className="relative mt-7 flex flex-wrap gap-2">
-                  {c.items.map((it, i) => (
-                    <li key={it} style={{ transitionDelay: `${i * 40}ms` }} className="rounded-full bg-chip px-3.5 py-1.5 text-sm text-ink transition-all duration-500 group-hover:-translate-y-1 group-hover:bg-cream/10 group-hover:text-cream">{it}</li>
-                  ))}
-                </ul>
-              </article>
+              <li key={c.name} data-reveal>
+                <Link href="/shops" className={`group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-t-3xl rounded-b-lg p-5 text-cream ${c.tile}`}>
+                  {c.img && <Image src={c.img} alt="" fill sizes="(min-width:1024px) 280px, 50vw" className="-z-10 object-cover object-[72%_50%] transition-transform duration-500 group-hover:scale-105" />}
+                  <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/60 to-transparent" />
+                  <span className="text-2xl font-extrabold tracking-tight">{c.name}</span>
+                  <span className="text-sm text-cream/85">{c.sold}</span>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
-        {/* How it works */}
+        {/* How it works: a real sequence, so the numbers stay */}
         <section id="how" className="scroll-mt-20 bg-chip">
-          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-24 lg:grid-cols-[0.8fr_1.2fr]">
-            <h2 data-split className={`${H2} lg:sticky lg:top-28 lg:self-start`}>From order to doorstep in four steps.</h2>
-            <ol data-steps className="relative flex flex-col gap-4 pl-8">
-              <span aria-hidden className="absolute left-0 top-2 bottom-2 w-px bg-ink/10" />
-              <span aria-hidden data-steps-line className="absolute left-0 top-2 bottom-2 w-px bg-brand" />
+          <div className="mx-auto max-w-6xl px-5 py-20">
+            <h2 data-split className={`max-w-2xl ${H2}`}>From order to doorstep in four steps.</h2>
+            <ol className="mt-10 grid gap-4 md:grid-cols-4">
               {STEPS.map(([t, d], i) => (
-                <li key={t} data-step className="group flex gap-6 rounded-3xl bg-cream p-7 shadow-sm">
-                  <span className="w-8 shrink-0 font-display text-4xl font-semibold text-ink/25 transition-colors duration-500 group-[.is-active]:text-brand">{i + 1}</span>
-                  <div>
-                    <h3 className="text-xl font-semibold">{t}</h3>
-                    <p className="mt-2 text-muted">{d}</p>
-                  </div>
+                <li key={t} data-reveal className="rounded-xl border border-line bg-white p-6">
+                  <span className="flex size-9 items-center justify-center rounded-full bg-brand font-extrabold text-white">{i + 1}</span>
+                  <h3 className="mt-4 text-lg font-extrabold">{t}</h3>
+                  <p className="mt-2 text-sm text-muted">{d}</p>
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        {/* Why LocalButcher */}
+        <section id="why" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+          <h2 data-split className={`max-w-3xl ${H2}`}>Local shops. Honest prices. Fresh meat.</h2>
+          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {WHY.map((w) => (
+              <article key={w.title} data-reveal className="rounded-xl border border-line border-l-8 border-l-brand bg-white p-6">
+                <h3 className="text-xl font-extrabold text-balance">{w.title}</h3>
+                <p className="mt-3 text-muted">{w.body}</p>
+              </article>
+            ))}
           </div>
         </section>
 
@@ -148,20 +134,20 @@ export default async function Home() {
               ].map(([t, n], i) =>
                 n ? (
                   <div key={t} data-reveal className={`rounded-3xl p-7 ${i === 4 ? "bg-gold text-wood" : "border border-cream/15"}`}>
-                    <p className="font-display text-2xl font-semibold">{t}</p>
+                    <p className="text-2xl font-semibold">{t}</p>
                     <p className={`mt-2 text-sm ${i === 4 ? "text-wood/70" : "text-cream/60"}`}>{n}</p>
                   </div>
                 ) : (
-                  <span key={i} data-reveal aria-hidden className="flex items-center justify-center font-display text-4xl text-gold">{t}</span>
+                  <span key={i} data-reveal aria-hidden className="flex items-center justify-center text-4xl text-gold">{t}</span>
                 ),
               )}
             </div>
-            <p data-scramble className="mt-14 text-xs font-semibold uppercase tracking-widest text-gold">On top of your items</p>
+            <h3 className="mt-14 text-xl font-extrabold text-gold">On top of your items</h3>
             {stats ? (
               <div className="mt-5 grid gap-px overflow-hidden rounded-3xl bg-cream/15 sm:grid-cols-2 lg:grid-cols-4">
                 {stats.map((s) => (
                   <div key={s.label} data-reveal className="bg-wood p-8 transition-colors duration-500 hover:bg-walnut">
-                    <p className="font-display text-7xl font-semibold text-gold">
+                    <p className="text-7xl font-semibold text-gold">
                       <span data-count={s.n} data-prefix={"prefix" in s ? s.prefix : "₹"} data-suffix={"suffix" in s ? s.suffix : ""}>{"suffix" in s ? `${s.n}${s.suffix}` : inr(s.n)}</span>
                     </p>
                     <p className="mt-4 font-semibold">{s.label}</p>
@@ -174,11 +160,11 @@ export default async function Home() {
             )}
             <div className="mt-5 grid gap-5 md:grid-cols-2">
               <div data-reveal data-tilt className="rounded-3xl border border-cream/15 p-8">
-                <h3 className="text-xs font-semibold uppercase tracking-widest text-gold">Changed your mind?</h3>
+                <h3 className="text-lg font-extrabold text-gold">Changed your mind?</h3>
                 <p className="mt-4 text-lg text-cream/80">Cancel for free while the shop has not accepted your order yet. If you had paid, the money goes to your LocalButcher wallet.</p>
               </div>
               <div data-reveal data-tilt className="rounded-3xl border border-cream/15 p-8">
-                <h3 className="text-xs font-semibold uppercase tracking-widest text-gold">Using referral credit</h3>
+                <h3 className="text-lg font-extrabold text-gold">Using referral credit</h3>
                 <p className="mt-4 text-lg text-cream/80">
                   {config
                     ? `Use up to ${inr(config.referralMaxUsageAmount)} of referral credit on any order of ${inr(config.referralMinOrderValue)} or more.`
@@ -192,12 +178,12 @@ export default async function Home() {
         <FAQSection />
 
         {/* Download */}
-        <section id="app" className="scroll-mt-20 px-5 pb-24">
+        <section id="app" className="scroll-mt-20 px-5 py-20">
           <div className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-3xl bg-brand px-8 py-20 text-center text-white md:px-16">
             <span aria-hidden data-float className="absolute -left-16 -top-16 -z-10 size-64 rounded-full bg-white/10" />
             <span aria-hidden data-float className="absolute -bottom-24 right-10 -z-10 size-80 rounded-full bg-brand-dark/50" />
             <span aria-hidden data-float className="absolute left-[18%] bottom-10 -z-10 size-24 rounded-full bg-gold/30" />
-            <h2 data-split className="mx-auto max-w-2xl font-display text-4xl font-semibold text-balance md:text-6xl">Fresh meat is one tap away.</h2>
+            <h2 data-split className="mx-auto max-w-2xl text-4xl font-extrabold tracking-tight text-balance md:text-6xl">Fresh meat is one tap away.</h2>
             <p data-reveal className="mx-auto mt-5 max-w-md text-white/85">Download the LocalButcher app to order from shops near you.</p>
             {links && (
               <div className="mt-10 flex flex-wrap justify-center gap-4">
