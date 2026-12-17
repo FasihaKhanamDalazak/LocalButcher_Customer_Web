@@ -8,15 +8,18 @@ import { inr } from "@/lib/format";
 import type { Product, Shop } from "@/lib/shop-types";
 import { useGet } from "@/lib/use-get";
 
-function ProductCard({ shopId, product: p, open }: { shopId: string; product: Product; open: boolean }) {
-  const { lines, add } = useApp();
+const weightLabel = (w: number) => (w >= 1000 ? `${w / 1000} kg` : `${w} g`);
+
+function ProductRow({ shopId, product: p, open }: { shopId: string; product: Product; open: boolean }) {
+  const { lines, add, setQuantity } = useApp();
   const [grams, setGrams] = useState(WEIGHTS[0]);
   const unitType = p.category === "Eggs" ? "pack" : (p.unitType ?? "weight"); // same rule as the app
   const line: Line = {
     shopId, productId: p.productId, name: p.name, unitType, unitPrice: p.todayPrice,
     grams: unitType === "weight" ? grams : 1000, qty: 1,
   };
-  const inCart = lines.filter((l) => l.productId === p.productId).reduce((n, l) => n + l.qty, 0);
+  const at = lines.findIndex((l) => l.productId === p.productId && l.grams === line.grams);
+  const qty = at >= 0 ? lines[at].qty : 0;
   const available = open && p.isInStock;
 
   function addToCart() {
@@ -25,57 +28,80 @@ function ProductCard({ shopId, product: p, open }: { shopId: string; product: Pr
   }
 
   return (
-    <div className="card flex flex-col gap-2">
-      <p>
-        <span aria-hidden>{p.icon} </span><b>{p.name}</b> {p.tag && <span className="text-sm text-gold">{p.tag}</span>}
-      </p>
-      {p.description && <p className="text-sm text-muted">{p.description}</p>}
-      {unitType === "weight" && (
-        <div className="flex gap-2">
-          {WEIGHTS.map((w) => (
-            <button key={w} className="chip" aria-pressed={grams === w} onClick={() => setGrams(w)}>
-              {w >= 1000 ? `${w / 1000} kg` : `${w} g`}
-            </button>
-          ))}
-        </div>
-      )}
-      <div className="flex items-center justify-between">
-        <b>{inr(lineTotal(line))}{unitType !== "weight" && ` / ${unitType}`}</b>
-        <button className="btn px-4! py-1.5!" disabled={!available}
-          aria-label={`Add ${p.name}`} onClick={addToCart}>
-          {!p.isInStock ? "Out of stock" : inCart ? `Add (${inCart} in cart)` : "Add"}
-        </button>
+    <li className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-6">
+      <div className="flex-1">
+        <h3 className="font-bold">{p.name}{p.tag && <span className="ml-2 text-sm font-semibold text-brand">{p.tag}</span>}</h3>
+        {p.description && <p className="mt-0.5 line-clamp-2 text-sm text-muted">{p.description}</p>}
+        {unitType === "weight" && (
+          <div role="group" aria-label={`Weight for ${p.name}`} className="mt-3 flex gap-2">
+            {WEIGHTS.map((w) => (
+              <button key={w} className="chip" aria-pressed={grams === w} onClick={() => setGrams(w)}>{weightLabel(w)}</button>
+            ))}
+          </div>
+        )}
       </div>
-    </div>
+      <div className="flex items-center justify-between gap-4 sm:w-52 sm:justify-end">
+        <p className="text-xl font-extrabold tabular-nums">
+          {inr(lineTotal(line))}
+          {unitType !== "weight" && <span className="text-sm font-medium text-muted"> / {unitType}</span>}
+        </p>
+        {!p.isInStock ? (
+          <span className="text-sm font-semibold text-muted">Out of stock</span>
+        ) : qty > 0 ? (
+          <div className="flex items-center rounded-full bg-brand text-white" role="group" aria-label={`${p.name} quantity`}>
+            <button className="size-10 text-xl" aria-label={`Remove one ${p.name}`} onClick={() => setQuantity(at, qty - 1)}>−</button>
+            <span className="w-6 text-center font-bold tabular-nums" aria-live="polite">{qty}</span>
+            <button className="size-10 text-xl" aria-label={`Add one more ${p.name}`} onClick={() => setQuantity(at, qty + 1)}>+</button>
+          </div>
+        ) : (
+          <button className="btn px-6!" disabled={!available} aria-label={`Add ${p.name}`} onClick={addToCart}>Add</button>
+        )}
+      </div>
+    </li>
   );
 }
 
 export default function Menu({ shopId }: { shopId: string }) {
   const { lines } = useApp();
-  const { data: shop, error } = useGet<Shop>(`/shops/${shopId}`);
-  const { data: products, error: menuError } = useGet<Product[]>(`/shops/${shopId}/catalog`);
+  const { data: shop, error, reload } = useGet<Shop>(`/shops/${shopId}`);
+  const { data: products, error: menuError, reload: reloadMenu } = useGet<Product[]>(`/shops/${shopId}/catalog`);
   const [category, setCategory] = useState("All");
 
-  if (error || menuError) return <p role="alert" className="text-brand">{error || menuError}</p>;
-  if (!shop || !products) return <p>Loading…</p>;
+  if (error || menuError)
+    return (
+      <div role="alert" className="card flex items-center justify-between gap-3">
+        <p>{error || menuError}</p>
+        <button className="btn-ghost" onClick={() => { reload(); reloadMenu(); }}>Try again</button>
+      </div>
+    );
+  if (!shop || !products) return <div role="status" aria-label="Loading menu" className="h-48 animate-pulse rounded-t-3xl rounded-b-lg bg-chip" />;
 
   const categories = ["All", ...new Set(products.map((p) => p.category))];
+  const count = lines.reduce((n, l) => n + l.qty, 0);
   return (
     <>
-      <h1 className="page-title">{shop.name}</h1>
-      <p className="text-sm text-muted">{shop.area}{shop.rating != null && ` · ★ ${shop.rating}`} · {shop.isOpen ? "Open" : "Closed"}</p>
-      <div className="sticky top-0 flex flex-wrap gap-2 bg-cream py-2">
+      <div className={`flex flex-col gap-1 rounded-t-3xl rounded-b-lg p-6 pt-12 text-cream ${shop.isOpen ? "bg-brand" : "shutter"}`}>
+        <h1 className="text-3xl font-extrabold tracking-tight text-balance">{shop.name}</h1>
+        <p className="text-cream/85">
+          {shop.area}{shop.rating != null && `, rated ${shop.rating}`}
+          <b className="ml-3 rounded-full bg-cream px-3 py-0.5 text-sm text-ink">{shop.isOpen ? "Open" : "Closed now"}</b>
+        </p>
+      </div>
+      <div role="group" aria-label="Categories" className="sticky top-14 z-20 -mx-4 flex gap-2 overflow-x-auto bg-cream px-4 py-3">
         {categories.map((c) => (
-          <button key={c} className="chip" aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>
+          <button key={c} className="chip shrink-0" aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>
         ))}
       </div>
-      {!products.length && <p>This shop has no items right now.</p>}
-      {products.filter((p) => category === "All" || p.category === category).map((p) => (
-        <ProductCard key={p.productId} shopId={shopId} product={p} open={shop.isOpen} />
-      ))}
-      {lines.length > 0 && (
-        <Link href="/cart" className="btn sticky bottom-20 bg-walnut! hover:bg-wood! md:bottom-4">
-          View cart · {inr(lines.reduce((s, l) => s + lineTotal(l), 0))}
+      {!products.length && <p className="py-6 text-muted">This shop has no items right now. Try another shop.</p>}
+      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+        {products.filter((p) => category === "All" || p.category === category).map((p) => (
+          <ProductRow key={p.productId} shopId={shopId} product={p} open={shop.isOpen} />
+        ))}
+      </ul>
+      {count > 0 && (
+        <Link href="/cart" className="sticky bottom-20 flex items-center justify-between rounded-2xl bg-wood px-5 py-4 text-cream shadow-lg md:bottom-4">
+          <span>{count} item{count === 1 ? "" : "s"}, <b className="tabular-nums">{inr(lines.reduce((s, l) => s + lineTotal(l), 0))}</b></span>
+          <span className="font-bold">View cart</span>
         </Link>
       )}
     </>
