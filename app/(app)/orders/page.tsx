@@ -17,28 +17,37 @@ export default function Orders() {
     setFrom(d.toISOString().slice(0, 10));
   }
 
-  if (!loggedIn) return <p><Link href="/login" className="underline">Log in</Link> to see your orders.</p>;
+  if (!loggedIn) return <div className="flex flex-col items-start gap-3 py-10"><h1 className="page-title">Log in to see your orders</h1><Link href="/login" className="btn">Log in</Link></div>;
 
   return (
     <>
       <h1 className="page-title">Your orders</h1>
-      {error && <p role="alert" className="text-brand">{error}</p>}
-      {!data && !error && <p>Loading…</p>}
-      {data?.items.length === 0 && <p>No orders {from ? "in the last 3 months" : "this week"}.</p>}
-      {data?.items.map((o) => (
-        <Link key={o.id} href={needsPayment(o) ? `/pay/${o.id}` : `/orders/${o.id}`}
-          className="flex justify-between gap-3 card">
-          <span>
-            <b>{o.shop?.name}</b> <span className="text-sm text-muted">{orderNo(o.orderNumber)}</span><br />
-            <span className="text-sm text-muted">{o.items.map((i) => `${i.productName} × ${i.qty}`).join(", ")}</span>
-          </span>
-          <span className="text-right">
-            <span className="rounded-full bg-chip px-2 py-0.5 text-xs">{needsPayment(o) ? "Payment pending" : statusLabel(o.status)}</span>
-            <br />{inr(o.totalPaid)}
-          </span>
-        </Link>
-      ))}
-      {!from && data && <button className="text-sm underline" onClick={showOlder}>Show older orders</button>}
+      {error && <p role="alert" className="notice">{error}</p>}
+      {!data && !error && <div role="status" aria-label="Loading orders" className="h-32 animate-pulse rounded-xl bg-chip" />}
+      {data?.items.length === 0 && (
+        <div className="flex flex-col items-start gap-3 py-6">
+          <p className="text-muted">No orders {from ? "in the last 3 months" : "this week"}.</p>
+          <Link href="/shops" className="btn">Browse shops</Link>
+        </div>
+      )}
+      <ul className="flex flex-col gap-3">
+        {data?.items.map((o) => (
+          <li key={o.id}>
+            <Link href={needsPayment(o) ? `/pay/${o.id}` : `/orders/${o.id}`} className="flex justify-between gap-4 rounded-xl border border-line border-l-8 border-l-brand bg-white px-5 py-4 transition-colors hover:bg-chip">
+              <span className="min-w-0">
+                <b className="block truncate">{o.shop?.name}</b>
+                <span className="text-sm text-muted">{orderNo(o.orderNumber)}</span>
+                <span className="mt-1 block truncate text-sm text-muted">{o.items.map((i) => `${i.productName} × ${i.qty}`).join(", ")}</span>
+              </span>
+              <span className="shrink-0 text-right">
+                <span className="block text-lg font-extrabold tabular-nums">{inr(o.totalPaid)}</span>
+                <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${needsPayment(o) ? "bg-brand text-white" : "bg-chip text-walnut"}`}>{needsPayment(o) ? "Payment pending" : statusLabel(o.status)}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {!from && data && <button className="self-start text-sm font-semibold text-brand hover:underline" onClick={showOlder}>Show older orders</button>}
     </>
   );
 }

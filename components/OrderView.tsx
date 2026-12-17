@@ -14,8 +14,8 @@ export default function OrderView({ id }: { id: string }) {
   const [message, setMessage] = useState("");
   const [stars, setStars] = useState(0);
 
-  if (error) return <p role="alert" className="text-brand">{error}</p>;
-  if (!o) return <p>Loading…</p>;
+  if (error) return <p role="alert" className="notice">{error}</p>;
+  if (!o) return <div role="status" aria-label="Loading order" className="h-48 animate-pulse rounded-xl bg-chip" />;
 
   async function act(request: () => Promise<unknown>, done: string) {
     setBusy(true);
@@ -44,45 +44,51 @@ export default function OrderView({ id }: { id: string }) {
 
   return (
     <>
-      <h1 className="page-title">Order {orderNo(o.orderNumber)}</h1>
-      <p className="text-sm text-muted">
-        {o.shop?.name}{o.slot && ` · ${clock(o.slot.startTime)} – ${clock(o.slot.endTime)}`} · {o.orderDate}
-      </p>
+      <div className={`rounded-t-3xl rounded-b-lg p-6 pt-12 text-cream ${isOpen(o) || o.status === "Delivered" ? "bg-brand" : "shutter"}`}>
+        <p className="text-sm text-cream/85">{o.shop?.name}</p>
+        <h1 className="text-3xl font-extrabold tracking-tight">{needsPayment(o) ? "Payment pending" : statusLabel(o.status)}</h1>
+        <p className="mt-1 text-sm text-cream/85">
+          Order {orderNo(o.orderNumber)}{o.slot && `, ${clock(o.slot.startTime)} to ${clock(o.slot.endTime)}`}, {o.orderDate}
+        </p>
+      </div>
 
       {needsPayment(o) ? (
-        <Link href={`/pay/${o.id}`} className="btn">Payment pending: pay now</Link>
+        <Link href={`/pay/${o.id}`} className="btn py-3.5 text-lg">Pay now</Link>
       ) : step >= 0 ? (
-        <ol className="flex flex-wrap gap-2" aria-label="Order progress">
+        <ol className="flex flex-col" aria-label="Order progress">
           {STEPS.map((s, i) => (
-            <li key={s} aria-current={i === step ? "step" : undefined}
-              className={`rounded-full px-3 py-1 text-sm ${i <= step ? "bg-brand text-white" : "bg-chip"}`}>{statusLabel(s)}</li>
+            <li key={s} aria-current={i === step ? "step" : undefined} className="flex items-center gap-4">
+              <span className="flex flex-col items-center self-stretch">
+                <span className={`mt-1 size-4 shrink-0 rounded-full border-2 ${i < step ? "border-brand bg-brand" : i === step ? "pulse-ring border-brand bg-brand" : "border-line bg-white"}`} />
+                {i < STEPS.length - 1 && <span className={`w-0.5 flex-1 ${i < step ? "bg-brand" : "bg-line"}`} />}
+              </span>
+              <span className={`py-2 ${i === step ? "font-extrabold" : i < step ? "font-semibold" : "text-muted"}`}>{statusLabel(s)}</span>
+            </li>
           ))}
         </ol>
-      ) : (
-        <p role="status" className="rounded bg-chip p-2 font-bold">{statusLabel(o.status)}</p>
-      )}
+      ) : null}
       {isOpen(o) && !needsPayment(o) && <p className="text-xs text-muted">This page updates by itself.</p>}
       {o.status === "OutForDelivery" && o.deliveryOtp && (
-        <p className="card">Give this code to the delivery partner: <b className="text-lg">{o.deliveryOtp}</b></p>
+        <p className="rounded-xl bg-wood px-5 py-4 text-cream">Give this code to the delivery partner <b className="ml-2 text-3xl tracking-widest tabular-nums">{o.deliveryOtp}</b></p>
       )}
 
-      <div className="flex flex-col gap-1 card text-sm">
+      <div className="card flex flex-col gap-1 text-sm">
         {o.items.map((i, k) => (
           <div key={k} className="flex justify-between">
             <span>{i.productName} · {!i.unit || i.unit.includes("kg") ? weightLabel(i.weightGrams) : i.unit.replace("per ", "")} × {i.qty}</span>
-            <span>{inr(i.totalPrice)}</span>
+            <span className="tabular-nums">{inr(i.totalPrice)}</span>
           </div>
         ))}
         <div className="mt-1 border-t border-line pt-1">
           {fees.map(([label, amount, sign]) => !!amount && (
-            <div key={label} className="flex justify-between"><span>{label}</span><span>{sign}{inr(amount)}</span></div>
+            <div key={label} className="flex justify-between"><span>{label}</span><span className="tabular-nums">{sign}{inr(amount)}</span></div>
           ))}
         </div>
-        <div className="flex justify-between border-t border-line pt-1 font-bold"><span>Paid</span><span>{inr(o.totalPaid)}</span></div>
+        <div className="flex justify-between border-t border-line pt-2 text-lg font-extrabold"><span>Paid</span><span className="tabular-nums">{inr(o.totalPaid)}</span></div>
       </div>
 
-      {photo?.photo && <a href={photo.photo.url} target="_blank" rel="noreferrer" className="text-sm underline">View delivery photo</a>}
-      {message && <p role="status" className="text-sm">{message}</p>}
+      {photo?.photo && <a href={photo.photo.url} target="_blank" rel="noreferrer" className="font-semibold text-brand hover:underline">View delivery photo</a>}
+      {message && <p role="status" className="notice">{message}</p>}
 
       {canCancel(o) && (
         <button className="btn-ghost text-brand!" disabled={busy}
