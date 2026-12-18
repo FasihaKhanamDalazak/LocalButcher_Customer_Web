@@ -74,12 +74,15 @@ export default function Menu({ shopId }: { shopId: string }) {
         <button className="btn-ghost" onClick={() => { reload(); reloadMenu(); }}>Try again</button>
       </div>
     );
-  if (!shop || !products) return <div role="status" aria-label="Loading menu" className="h-48 animate-pulse rounded-t-3xl rounded-b-lg bg-chip" />;
+  if (!shop || !products) return <div role="status" aria-label="Loading menu" className="h-48 skeleton rounded-t-3xl rounded-b-lg" />;
 
   const categories = ["All", ...new Set(products.map((p) => p.category))];
   const count = lines.reduce((n, l) => n + l.qty, 0);
+  const total = lines.reduce((s, l) => s + lineTotal(l), 0);
   return (
     <>
+    <div className="wide grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 lg:max-w-none">
       <div className={`flex flex-col gap-1 rounded-t-3xl rounded-b-lg p-6 pt-12 text-cream ${shop.isOpen ? "bg-brand" : "shutter"}`}>
         <h1 className="text-3xl font-extrabold tracking-tight text-balance">{shop.name}</h1>
         <p className="text-cream/85">
@@ -98,9 +101,30 @@ export default function Menu({ shopId }: { shopId: string }) {
           <ProductRow key={p.productId} shopId={shopId} product={p} open={shop.isOpen} />
         ))}
       </ul>
+      </div>
+      <aside aria-label="Your cart" className="hidden rounded-xl border border-line bg-white p-5 lg:sticky lg:top-20 lg:block">
+        <h2 className="label">Your cart</h2>
+        {lines.length === 0 ? (
+          <p className="mt-2 text-sm text-muted">Add a cut to start your order.</p>
+        ) : (
+          <>
+            <ul className="mt-3 flex flex-col gap-2 text-sm">
+              {lines.map((l) => (
+                <li key={`${l.productId}-${l.grams}`} className="flex justify-between gap-3">
+                  <span>{l.name}{l.unitType === "weight" && `, ${weightLabel(l.grams)}`} × {l.qty}</span>
+                  <span className="tabular-nums">{inr(lineTotal(l))}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 flex justify-between border-t border-line pt-3 text-lg font-extrabold"><span>Items</span><span className="tabular-nums">{inr(total)}</span></p>
+            <Link href="/cart" className="btn mt-4 w-full py-3">Go to cart</Link>
+          </>
+        )}
+      </aside>
+    </div>
       {count > 0 && (
-        <Link href="/cart" className="sticky bottom-20 flex items-center justify-between rounded-2xl bg-wood px-5 py-4 text-cream shadow-lg md:bottom-4">
-          <span>{count} item{count === 1 ? "" : "s"}, <b className="tabular-nums">{inr(lines.reduce((s, l) => s + lineTotal(l), 0))}</b></span>
+        <Link href="/cart" className="sticky bottom-20 flex lg:hidden items-center justify-between rounded-2xl bg-wood px-5 py-4 text-cream shadow-lg md:bottom-4">
+          <span>{count} item{count === 1 ? "" : "s"}, <b className="tabular-nums">{inr(total)}</b></span>
           <span className="font-bold">View cart</span>
         </Link>
       )}

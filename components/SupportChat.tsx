@@ -23,7 +23,7 @@ export default function SupportChat({ id }: { id: string }) {
 
   if (!loggedIn) return <LoginPrompt to="contact support" />;
   if (error) return <p role="alert" className="notice">{error}</p>;
-  if (!messages) return <div role="status" aria-label="Loading chat" className="h-48 animate-pulse rounded-xl bg-chip" />;
+  if (!messages) return <div role="status" aria-label="Loading chat" className="h-48 skeleton rounded-xl" />;
 
   async function send(e: FormEvent) {
     e.preventDefault();

@@ -28,7 +28,7 @@ export default function Shops() {
 
   const failed = addressError || error;
   return (
-    <>
+    <div className="wide flex flex-col gap-5">
       {selected && (
         <Link href="/location" className="group flex items-baseline gap-2 text-sm">
           <span className="shrink-0 text-muted">Deliver to</span>
@@ -46,13 +46,13 @@ export default function Shops() {
         </div>
       )}
       {!shops && !failed && (
-        <div role="status" aria-label="Loading shops" className="grid gap-4 sm:grid-cols-2">
-          {[0, 1].map((i) => <div key={i} className="h-52 animate-pulse rounded-t-3xl rounded-b-lg bg-chip" />)}
+        <div role="status" aria-label="Loading shops" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((i) => <div key={i} className="h-52 skeleton rounded-t-3xl rounded-b-lg" />)}
         </div>
       )}
       {none && <Prompt title="No butcher delivers to this address yet" href="/location" action="Try another address" note="We have noted your area." />}
 
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {shops?.map((s) => (
           <li key={s.id}>
             <Link href={`/shop/${s.id}`} className="group flex h-full flex-col overflow-hidden rounded-t-3xl rounded-b-lg border border-line bg-white">
@@ -69,7 +69,7 @@ export default function Shops() {
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }
 

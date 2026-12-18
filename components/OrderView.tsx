@@ -15,7 +15,7 @@ export default function OrderView({ id }: { id: string }) {
   const [stars, setStars] = useState(0);
 
   if (error) return <p role="alert" className="notice">{error}</p>;
-  if (!o) return <div role="status" aria-label="Loading order" className="h-48 animate-pulse rounded-xl bg-chip" />;
+  if (!o) return <div role="status" aria-label="Loading order" className="h-48 skeleton rounded-xl" />;
 
   async function act(request: () => Promise<unknown>, done: string) {
     setBusy(true);
@@ -59,7 +59,7 @@ export default function OrderView({ id }: { id: string }) {
           {STEPS.map((s, i) => (
             <li key={s} aria-current={i === step ? "step" : undefined} className="flex items-center gap-4">
               <span className="flex flex-col items-center self-stretch">
-                <span className={`mt-1 size-4 shrink-0 rounded-full border-2 ${i < step ? "border-brand bg-brand" : i === step ? "pulse-ring border-brand bg-brand" : "border-line bg-white"}`} />
+                <span className={`mt-3 size-4 shrink-0 rounded-full border-2 ${i < step ? "border-brand bg-brand" : i === step ? "pulse-ring border-brand bg-brand" : "border-line bg-white"}`} />
                 {i < STEPS.length - 1 && <span className={`w-0.5 flex-1 ${i < step ? "bg-brand" : "bg-line"}`} />}
               </span>
               <span className={`py-2 ${i === step ? "font-extrabold" : i < step ? "font-semibold" : "text-muted"}`}>{statusLabel(s)}</span>

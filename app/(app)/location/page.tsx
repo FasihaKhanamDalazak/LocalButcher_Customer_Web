@@ -67,7 +67,7 @@ export default function Location() {
     <>
       <h1 className="page-title">Deliver to</h1>
       {error && <p role="alert" className="notice">{error}</p>}
-      {!list && !error && <div role="status" aria-label="Loading addresses" className="h-24 animate-pulse rounded-xl bg-chip" />}
+      {!list && !error && <div role="status" aria-label="Loading addresses" className="h-24 skeleton rounded-xl" />}
       {list?.length === 0 && <p className="text-muted">No saved addresses yet. Add one below.</p>}
       {list?.map((a) => (
         <div key={a.id} className={`flex items-start gap-3 rounded-xl border bg-white p-4 ${selected?.id === a.id ? "border-brand ring-1 ring-brand" : "border-line"}`}>

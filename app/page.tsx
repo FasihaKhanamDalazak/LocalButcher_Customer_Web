@@ -27,6 +27,9 @@ const WHY = [
   { label: "When plans change", title: "Cancel for free, get your money back, ask us anything.", body: "Cancel before the shop accepts, and a paid order goes back to your LocalButcher wallet. Support is a message away inside the app." },
 ];
 
+const HERO: [string, string][] = [["/images/chicken_hero.png", "Chicken"], ["/images/fish_hero.png", "Fish"], ["/images/prawns_hero.jpeg", "Prawns"]];
+const TICKER = CATEGORIES.flatMap((c) => c.items);
+
 const STEPS = [
   ["Set your location", "We show the shops that deliver to your address. If none cover you yet, we note your area for our expansion list."],
   ["Choose a shop and your cuts", "Every shop sets its own prices, and you see the exact price before you add anything. Weight items come in 500 g, 750 g or 1 kg."],
@@ -53,22 +56,42 @@ export default async function Home() {
       <Motion />
       <SiteHeader />
       <main>
-        {/* Hero: say what it is, then send people to the shops. */}
-        <section data-hero-section className="relative isolate overflow-hidden bg-wood text-cream">
-          <Image src="/images/chicken_hero.png" alt="" fill priority sizes="100vw" className="-z-10 object-cover object-[75%_50%] opacity-60 md:opacity-100 md:[mask-image:linear-gradient(to_right,transparent_25%,black_70%)]" />
-          <div data-hero-content className="mx-auto flex min-h-[min(640px,calc(100svh-4.5rem))] max-w-6xl flex-col justify-center px-5 py-16">
-            <h1 data-split="hero" className="max-w-2xl text-[clamp(2.5rem,6.4vw,5.25rem)] font-extrabold leading-[1.02] tracking-tight">
-              Fresh meat from the butcher down your street.
-            </h1>
-            <p data-hero className="mt-6 max-w-md text-lg text-cream/80">
-              Chicken, mutton, seafood and eggs, cut to order and delivered in the window you choose. Never frozen.
-            </p>
-            <Link data-hero href="/shops" className="mt-8 flex max-w-xl items-center gap-3 rounded-2xl bg-white p-2 pl-5 text-ink shadow-lg">
-              <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-brand" />
-              <span className="flex-1 truncate text-muted">Choose your delivery address</span>
-              <span className="rounded-xl bg-brand px-5 py-3 font-bold text-white">Find butchers</span>
-            </Link>
-            <div data-hero className="mt-6"><HeroLive slots={slots} /></div>
+        {/* Hero: what it is, a way in, and the three real product photos taking turns. */}
+        <section className="relative isolate overflow-hidden bg-wood text-cream">
+          <div aria-hidden className="absolute inset-0 -z-10" style={{ background: "radial-gradient(900px circle at 78% 40%, rgba(192,57,43,0.28), transparent 60%)" }} />
+          <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-10 px-5 py-14 lg:min-h-[640px] lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
+            <div className="min-w-0">
+              <h1 className="rise text-[clamp(2.5rem,5.6vw,4.75rem)] font-extrabold leading-[1.05] tracking-tight text-balance">
+                Fresh meat from the butcher down your street.
+              </h1>
+              <p className="rise mt-6 max-w-md text-lg text-cream/80" style={{ "--d": "0.12s" } as React.CSSProperties}>
+                Chicken, mutton, seafood and eggs, cut to order and delivered in the window you choose. Never frozen.
+              </p>
+              <Link href="/shops" className="rise group mt-8 flex max-w-xl items-center gap-3 rounded-2xl bg-white p-2 pl-5 text-ink shadow-2xl" style={{ "--d": "0.24s" } as React.CSSProperties}>
+                <span aria-hidden className="pulse-ring size-2.5 shrink-0 rounded-full bg-brand" />
+                <span className="flex-1 truncate text-muted">Choose your delivery address</span>
+                <span className="rounded-xl bg-brand px-5 py-3 font-bold text-white transition-colors group-hover:bg-brand-dark">Find butchers</span>
+              </Link>
+              <div className="rise mt-6" style={{ "--d": "0.36s" } as React.CSSProperties}><HeroLive slots={slots} /></div>
+            </div>
+            <div className="rise relative aspect-[4/3] overflow-hidden rounded-t-[2.5rem] rounded-b-2xl bg-wood shadow-2xl ring-1 ring-cream/10" style={{ "--d": "0.2s" } as React.CSSProperties}>
+              {HERO.map(([src, label], i) => (
+                <div key={src} className="absolute inset-0 opacity-0 [animation:cross_15s_infinite] motion-reduce:first:opacity-100" style={{ animationDelay: `${i * 5}s` }}>
+                  <Image src={src} alt="" fill priority={i === 0} sizes="(min-width:1024px) 560px, 100vw" className="object-cover object-[78%_50%] [animation:drift_15s_ease-out_infinite_alternate]" />
+                  <span className="absolute bottom-4 left-4 rounded-full bg-wood/70 px-4 py-1.5 text-sm font-bold backdrop-blur">{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          {/* A slow ticker of what is on the menu. Decorative, so hidden from screen readers. */}
+          <div aria-hidden className="overflow-hidden border-t border-cream/10 bg-brand py-3 text-sm font-semibold">
+            <div className="flex w-max [animation:marquee_40s_linear_infinite] hover:[animation-play-state:paused]">
+              {[0, 1].map((k) => (
+                <ul key={k} className="flex shrink-0 items-center">
+                  {TICKER.map((t) => <li key={t} className="flex items-center whitespace-nowrap px-5">{t}<span className="ml-10 size-1.5 rounded-full bg-cream/60" /></li>)}
+                </ul>
+              ))}
+            </div>
           </div>
         </section>
 

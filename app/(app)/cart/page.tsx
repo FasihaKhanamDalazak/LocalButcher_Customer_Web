@@ -19,9 +19,10 @@ export default function Cart() {
     );
 
   return (
-    <>
+    <div className="wide grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 lg:max-w-none">
       <h1 className="page-title">Your cart</h1>
-      <ul className="panel">
+      <ul className="stagger panel">
         {lines.map((l, i) => (
           <li key={`${l.productId}-${l.grams}`} className="flex items-center justify-between gap-4 px-5 py-4">
             <div>
@@ -40,10 +41,13 @@ export default function Cart() {
         ))}
       </ul>
       <Link href={`/shop/${lines[0].shopId}`} className="text-sm font-semibold text-brand hover:underline">Add more items</Link>
+      </div>
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 lg:sticky lg:top-20 lg:max-w-none">
       <Bill />
       <Link href={loggedIn ? "/checkout" : "/login"} className="btn py-3.5 text-lg">
         {loggedIn ? "Go to checkout" : "Log in to checkout"}
       </Link>
-    </>
+      </div>
+    </div>
   );
 }

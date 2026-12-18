@@ -1,4 +1,4 @@
-export const inr = (n: number) => `₹${n}`;
+export const inr = (n: number) => `₹${Number.isInteger(n) ? n : n.toFixed(2)}`;
 
 /** "09:16:00" or "23:30" to "9:16 am" / "11:30 pm". */
 export function clock(t: string) {

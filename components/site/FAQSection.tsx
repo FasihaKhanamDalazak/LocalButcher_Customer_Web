@@ -112,10 +112,9 @@ export const FAQSection: React.FC = () => {
   const toggleFAQ = (id: number) => setOpenId(openId === id ? null : id);
 
   return (
-    <section id="faq" className="min-h-screen scroll-mt-16 overflow-hidden border-t border-line bg-cream px-4 py-16 font-sans text-ink sm:px-8 md:px-16 md:py-24 lg:px-24">
-      <div className="mx-auto w-full max-w-5xl">
-        <span className="mb-3 block font-mono text-xs font-bold uppercase tracking-widest text-brand">Questions &amp; Answers</span>
-        <h2 className="mb-10 text-4xl font-black tracking-tight text-ink sm:text-6xl md:mb-16 md:text-8xl">FAQ</h2>
+    <section id="faq" className="scroll-mt-16 overflow-hidden bg-cream px-5 py-20 font-sans text-ink">
+      <div className="mx-auto w-full max-w-6xl">
+        <h2 className="mb-8 text-3xl font-extrabold tracking-tight text-ink md:text-5xl">Questions, answered.</h2>
 
         <div className="flex w-full flex-col">
           <ElasticLine strokeColor="#E7DCD5" />
@@ -125,9 +124,9 @@ export const FAQSection: React.FC = () => {
 
             return (
               <React.Fragment key={item.id}>
-                <div className="w-full py-6 md:py-8">
+                <div className="w-full py-5 md:py-6">
                   <button onClick={() => toggleFAQ(item.id)} className="group flex w-full items-center justify-between text-left focus:outline-none">
-                    <span className="pr-4 text-lg font-medium tracking-tight text-ink transition-colors duration-300 group-hover:text-brand sm:text-xl md:pr-8 md:text-2xl lg:text-3xl">
+                    <span className="pr-4 text-lg font-bold tracking-tight text-ink transition-colors duration-300 group-hover:text-brand md:pr-8 md:text-xl">
                       {item.question}
                     </span>
                     <span className="shrink-0 text-2xl font-light text-muted transition-transform duration-300 sm:text-3xl">{isOpen ? "−" : "+"}</span>

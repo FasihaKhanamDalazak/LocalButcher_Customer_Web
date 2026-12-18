@@ -23,7 +23,7 @@ export default function Orders() {
     <>
       <h1 className="page-title">Your orders</h1>
       {error && <p role="alert" className="notice">{error}</p>}
-      {!data && !error && <div role="status" aria-label="Loading orders" className="h-32 animate-pulse rounded-xl bg-chip" />}
+      {!data && !error && <div role="status" aria-label="Loading orders" className="h-32 skeleton rounded-xl" />}
       {data?.items.length === 0 && (
         <div className="flex flex-col items-start gap-3 py-6">
           <p className="text-muted">No orders {from ? "in the last 3 months" : "this week"}.</p>

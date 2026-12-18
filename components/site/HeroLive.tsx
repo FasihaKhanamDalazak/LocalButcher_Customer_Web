@@ -14,12 +14,12 @@ export default function HeroLive({ slots }: { slots: Slot[] }) {
   const next = slots.find((s) => minutesOfDay(s.orderWindowStart) * 60 > day) ?? slots[0];
 
   return (
-    <div className="inline-flex items-center gap-3 rounded-full border border-line bg-white/80 py-2.5 pl-4 pr-5 text-sm backdrop-blur">
-      <span className={`size-2.5 rounded-full ${open ? "pulse-ring bg-brand" : "bg-muted"}`} />
+    <div className="inline-flex items-center gap-3 rounded-full border border-cream/25 bg-cream/10 py-2.5 pl-4 pr-5 text-sm text-cream backdrop-blur">
+      <span className={`size-2.5 rounded-full ${open ? "pulse-ring bg-brand" : "bg-cream/50"}`} />
       {open ? (
         <span>
           Ordering now for <b>{clock(open.s.startTime)} to {clock(open.s.endTime)}</b> delivery
-          <span className="ml-2 text-brand tabular-nums">closes in {countdown(open.i.secondsLeft)}</span>
+          <span className="ml-2 font-bold text-[#F2A79E] tabular-nums">closes in {countdown(open.i.secondsLeft)}</span>
         </span>
       ) : (
         <span>Orders reopen at <b>{clock(next.orderWindowStart)}</b></span>

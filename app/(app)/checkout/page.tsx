@@ -87,7 +87,8 @@ export default function Checkout() {
     amount > 0 && <div className="flex justify-between"><span>{label}</span><span className="tabular-nums">{sign}{inr(amount)}</span></div>;
 
   return (
-    <>
+    <div className="wide grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 lg:max-w-none">
       <h1 className="page-title">Checkout</h1>
       <h2 className="label">Deliver to</h2>
       <Link href="/location" className="card flex items-center justify-between gap-3 text-sm">
@@ -127,7 +128,9 @@ export default function Checkout() {
         </label>
       )}
 
-      {body && !current && <div role="status" aria-label="Getting your bill" className="h-40 animate-pulse rounded-xl bg-chip" />}
+      </div>
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 lg:sticky lg:top-20 lg:max-w-none">
+      {body && !current && <div role="status" aria-label="Getting your bill" className="h-40 skeleton rounded-xl" />}
       {current?.error && <p role="alert" className="notice">{current.error}</p>}
       {quote && (
         <div className="flex flex-col gap-1.5 rounded-xl bg-wood px-5 py-4 text-sm text-cream">
@@ -145,7 +148,8 @@ export default function Checkout() {
       <button className="btn py-3.5 text-lg" disabled={busy || !address || !quote || !!blocker} onClick={place}>
         {busy ? "Placing order…" : "Place order and pay"}
       </button>
-    </>
+      </div>
+    </div>
   );
 }
 
