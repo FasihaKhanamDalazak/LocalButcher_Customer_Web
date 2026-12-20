@@ -3,7 +3,7 @@
 /* LocalButcher brand tokens, taken from the customer app (src/theme/colors.ts). */
 @theme {
   --color-brand: #c0392b; /* action + emphasis only */
-  --color-brand-dark: #9c2b20; /* hover */
+  --color-brand-dark: #ad3024; /* hover: still clearly red */
   --color-logo-red: #ce1310; /* only where the logo artwork sits */
   --color-walnut: #5d3a1a;
   --color-wood: #1e120b; /* dark sections */
