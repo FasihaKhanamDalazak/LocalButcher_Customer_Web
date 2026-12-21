@@ -56,7 +56,7 @@ export default async function Home() {
         <Hero />
 
         {/* Categories lead straight into the shops */}
-        <section id="categories" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+        <section id="categories" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-20 pt-4">
           <h2 data-split className={`max-w-2xl ${H2}`}>What are you cooking today?</h2>
           <p data-reveal className="mt-3 max-w-xl text-muted">Prices differ from shop to shop, so you see them inside each shop.</p>
           <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
