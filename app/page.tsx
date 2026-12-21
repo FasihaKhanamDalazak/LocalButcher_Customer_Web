@@ -54,13 +54,6 @@ export default async function Home() {
       <SiteHeader />
       <main>
         <Hero />
-        <div className="bg-brand px-5 py-4 text-cream">
-          <ul className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-1 text-lg font-extrabold">
-            <li>Fresh cuts</li>
-            <li>From your local butcher</li>
-            <li>Never frozen</li>
-          </ul>
-        </div>
 
         {/* Categories lead straight into the shops */}
         <section id="categories" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
