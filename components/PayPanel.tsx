@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LoginPrompt from "@/components/LoginPrompt";
 import { useState } from "react";
 import { api } from "@/lib/api";
 import { useApp } from "@/lib/app-state";
@@ -53,7 +54,7 @@ export default function PayPanel({ orderId }: { orderId: string }) {
     return res.status === "paid" || res.status === "pending" ? res.status : "released";
   };
 
-  if (!loggedIn) return <div className="flex flex-col items-start gap-3 py-10"><h1 className="page-title">Log in to pay for your order</h1><Link href="/login" className="btn">Log in</Link></div>;
+  if (!loggedIn) return <LoginPrompt to="pay for your order" />;
   if (loadError) return <p role="alert" className="notice">{loadError}</p>;
   if (!order) return <div role="status" aria-label="Loading order" className="h-48 skeleton rounded-xl" />;
 

@@ -2,18 +2,22 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import LoginPrompt from "@/components/LoginPrompt";
 import { api } from "@/lib/api";
+import { useApp } from "@/lib/app-state";
 import { clock, inr } from "@/lib/format";
 import { canCancel, isOpen, needsPayment, orderNo, STEPS, statusLabel, weightLabel, type Order } from "@/lib/orders";
 import { useGet } from "@/lib/use-get";
 
 export default function OrderView({ id }: { id: string }) {
+  const { loggedIn } = useApp();
   const { data: o, error, reload } = useGet<Order>(`/orders/${id}`, 15_000); // refreshes while the page is open
   const { data: photo } = useGet<{ photo: { url: string } | null }>(o?.status === "Delivered" ? `/orders/${id}/delivery-photo` : undefined);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [stars, setStars] = useState(0);
 
+  if (!loggedIn) return <LoginPrompt to="see your order" />;
   if (error) return <p role="alert" className="notice">{error}</p>;
   if (!o) return <div role="status" aria-label="Loading order" className="h-48 skeleton rounded-xl" />;
 
