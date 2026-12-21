@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LoginPrompt from "@/components/LoginPrompt";
 import { useState } from "react";
 import { useApp } from "@/lib/app-state";
 import { inr } from "@/lib/format";
@@ -17,7 +18,7 @@ export default function Orders() {
     setFrom(d.toISOString().slice(0, 10));
   }
 
-  if (!loggedIn) return <div className="flex flex-col items-start gap-3 py-10"><h1 className="page-title">Log in to see your orders</h1><Link href="/login" className="btn">Log in</Link></div>;
+  if (!loggedIn) return <LoginPrompt to="see your orders" />;
 
   return (
     <>

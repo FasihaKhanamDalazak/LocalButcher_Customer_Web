@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Prompt from "@/components/Prompt";
 import Bill from "@/components/Bill";
 import { useApp } from "@/lib/app-state";
 import { lineTotal } from "@/lib/cart";
@@ -9,14 +10,7 @@ import { inr } from "@/lib/format";
 export default function Cart() {
   const { lines, setQuantity, loggedIn } = useApp();
 
-  if (!lines.length)
-    return (
-      <div className="flex flex-col items-start gap-3 py-10">
-        <h1 className="page-title">Your cart is empty</h1>
-        <p className="text-muted">Pick a butcher and add the cuts you want.</p>
-        <Link href="/shops" className="btn">Browse shops</Link>
-      </div>
-    );
+  if (!lines.length) return <Prompt title="Your cart is empty" note="Pick a butcher and add the cuts you want." href="/shops" action="Browse shops" />;
 
   return (
     <div className="wide grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">

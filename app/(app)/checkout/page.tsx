@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import LoginPrompt from "@/components/LoginPrompt";
+import Prompt from "@/components/Prompt";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAddresses } from "@/lib/addresses";
@@ -62,8 +64,8 @@ export default function Checkout() {
     };
   }, [body, key]);
 
-  if (!loggedIn) return <Empty title="Log in to check out" href="/login" action="Log in" />;
-  if (!lines.length) return <Empty title="Your cart is empty" href="/shops" action="Browse shops" />;
+  if (!loggedIn) return <LoginPrompt to="check out" />;
+  if (!lines.length) return <Prompt title="Your cart is empty" note="Pick a butcher and add the cuts you want." href="/shops" action="Browse shops" />;
 
   const current = result?.key === key ? result : undefined;
   const quote = current?.quote;
@@ -149,15 +151,6 @@ export default function Checkout() {
         {busy ? "Placing order…" : "Place order and pay"}
       </button>
       </div>
-    </div>
-  );
-}
-
-function Empty({ title, href, action }: { title: string; href: string; action: string }) {
-  return (
-    <div className="flex flex-col items-start gap-3 py-10">
-      <h1 className="page-title">{title}</h1>
-      <Link href={href} className="btn">{action}</Link>
     </div>
   );
 }
