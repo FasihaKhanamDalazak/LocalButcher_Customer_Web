@@ -10,10 +10,10 @@ import { getHomeData } from "@/lib/lb-api";
 
 // Categories and item names come from the backend: MEAT_CATEGORIES, WEIGHT_OPTIONS_G and the product catalog seed.
 const CATEGORIES = [
-  { name: "Poultry", img: "/images/chicken_hero.png", tile: "bg-wood", sold: "By weight: 500 g, 750 g or 1 kg", items: ["Chicken Curry Cut", "Chicken Boneless", "Chicken Drumsticks", "Chicken Wings", "Chicken Keema"] },
-  { name: "Meat", img: "", tile: "bg-walnut", sold: "By weight: 500 g, 750 g or 1 kg", items: ["Mutton Curry Cut", "Mutton Boneless", "Mutton Chops", "Mutton Keema", "Mutton Liver"] },
-  { name: "Seafood", img: "/images/fish_hero.png", tile: "bg-wood", sold: "By weight: 500 g, 750 g or 1 kg", items: ["Rohu Fish", "Catla Fish", "Prawns Medium", "Prawns Tiger", "Crab"] },
-  { name: "Eggs", img: "", tile: "bg-brand", sold: "By the pack: 6, 12 or 30", items: ["Eggs 6-Pack", "Eggs 12-Pack", "Eggs 30-Tray", "Country Eggs 6-Pack"] },
+  { name: "Poultry", img: "/images/categories/poultry.webp", tile: "bg-wood", sold: "By weight: 500 g, 750 g or 1 kg", items: ["Chicken Curry Cut", "Chicken Boneless", "Chicken Drumsticks", "Chicken Wings", "Chicken Keema"] },
+  { name: "Meat", img: "/images/categories/meat.webp", tile: "bg-walnut", sold: "By weight: 500 g, 750 g or 1 kg", items: ["Mutton Curry Cut", "Mutton Boneless", "Mutton Chops", "Mutton Keema", "Mutton Liver"] },
+  { name: "Seafood", img: "/images/categories/seafood.webp", tile: "bg-wood", sold: "By weight: 500 g, 750 g or 1 kg", items: ["Rohu Fish", "Catla Fish", "Prawns Medium", "Prawns Tiger", "Crab"] },
+  { name: "Eggs", img: "/images/categories/eggs.webp", tile: "bg-brand", sold: "By the pack: 6, 12 or 30", items: ["Eggs 6-Pack", "Eggs 12-Pack", "Eggs 30-Tray", "Country Eggs 6-Pack"] },
 ];
 
 // Each point maps to something the backend really does: per-shop delivery radius, delivery slots,
@@ -76,7 +76,7 @@ export default async function Home() {
             {CATEGORIES.map((c) => (
               <li key={c.name} data-reveal>
                 <Link href="/shops" className={`group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-t-3xl rounded-b-lg p-5 text-cream ${c.tile}`}>
-                  {c.img && <Image src={c.img} alt="" fill sizes="(min-width:1024px) 280px, 50vw" className="-z-10 object-cover object-[72%_50%] transition-transform duration-500 group-hover:scale-105" />}
+                  {c.img && <Image src={c.img} alt="" fill sizes="(min-width:1024px) 280px, 50vw" className="-z-10 object-cover object-center transition-transform duration-500 group-hover:scale-105" />}
                   <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/60 to-transparent" />
                   <span className="text-2xl font-extrabold tracking-tight">{c.name}</span>
                   <span className="text-sm text-cream/85">{c.sold}</span>
