@@ -3,7 +3,7 @@ import type { Slot } from "@/lib/lb-api";
 import HeroLive from "./HeroLive";
 import HeroStage from "./HeroStage";
 
-const TRUST_POINTS = ["Cut to order", "Never frozen", "Daily market rate"];
+const TRUST_POINTS = ["Local butchers", "Cut to order", "Daily market rate"];
 
 function Hero({ slots }: { slots: Slot[] }) {
   return (
