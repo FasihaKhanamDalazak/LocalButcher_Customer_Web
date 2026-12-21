@@ -1,0 +1,36 @@
+# DigitalOcean App Platform spec for the LocalButcher customer website (Next.js, runs as a Node service).
+# Create:  doctl apps create --spec .do/app.yaml      (or Dashboard -> Create App -> GitHub -> this repo)
+# Update:  doctl apps update <app-id> --spec .do/app.yaml
+# Redeploys on every push to main. Check the repo owner below if the repo is moved to an organisation.
+name: localbutcher-customer-web
+region: blr
+
+alerts:
+  - rule: DEPLOYMENT_FAILED
+  - rule: DOMAIN_FAILED
+
+domains:
+  - domain: order.localbutcher.in
+    type: PRIMARY
+
+services:
+  - name: web
+    github:
+      repo: FasihaKhanamDalazak/LocalButcher_Customer_Web
+      branch: main
+      deploy_on_push: true
+    build_command: npm ci && npm run build
+    run_command: npm start
+    http_port: 8080                       # `next start` reads PORT, which App Platform sets from this
+    instance_size_slug: apps-s-1vcpu-1gb
+    instance_count: 1
+    health_check:
+      http_path: /
+    envs:
+      # NEXT_PUBLIC_* is baked into the browser code at build time, so it must exist during the build.
+      - key: NEXT_PUBLIC_API_URL
+        value: https://api.localbutcher.in/api/v1
+        scope: RUN_AND_BUILD_TIME
+      - key: LB_API_URL
+        value: https://api.localbutcher.in/api/v1
+        scope: RUN_AND_BUILD_TIME
