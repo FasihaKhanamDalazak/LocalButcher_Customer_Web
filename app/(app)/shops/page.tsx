@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import Prompt from "@/components/Prompt";
 import { useAddresses } from "@/lib/addresses";
 import { api } from "@/lib/api";
 import { useApp } from "@/lib/app-state";
@@ -23,7 +24,7 @@ export default function Shops() {
       api("/shops/coverage-gap", { method: "POST", body: JSON.stringify({ lat: selected.latitude, lng: selected.longitude }) }).catch(() => {});
   }, [none, selected]);
 
-  if (!loggedIn) return <Prompt title="Find butchers near you" note="Log in with your mobile number to see the shops that deliver to you." points={["Shops that deliver to your address", "The exact price before you add anything", "Your delivery slot, picked by you"]} href="/login" action="Log in" />;
+  if (!loggedIn) return <Prompt title="Find butchers near you" note="Log in with your mobile number to see the shops that deliver to you." points={["Shops that deliver to you", "Exact prices", "Your delivery slot"]} href="/login" action="Log in" />;
   if (list?.length === 0) return <Prompt title="Where should we deliver?" note="Add your address to see the butchers near you." href="/location" action="Add an address" />;
 
   const failed = addressError || error;
@@ -85,27 +86,5 @@ function NextSlot() {
       <span>Next delivery <b className="whitespace-nowrap">{clock(next.startTime)} to {clock(next.endTime)}</b></span>
       <span className="text-sm text-cream/80">Order within <b className="text-base tabular-nums text-cream">{countdown(left)}</b></span>
     </p>
-  );
-}
-
-function Prompt({ title, note, points, href, action }: { title: string; note?: string; points?: string[]; href: string; action: string }) {
-  return (
-    <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
-      <div className="rounded-t-3xl bg-brand p-6 pt-12 text-cream">
-        <h1 className="text-3xl font-extrabold tracking-tight text-balance">{title}</h1>
-        {note && <p className="mt-1 text-cream/85">{note}</p>}
-      </div>
-      <div className="flex flex-col gap-5 p-6">
-        {points && (
-          <ul className="flex flex-col gap-2 font-semibold text-ink">
-            {points.map((t) => (
-              <li key={t} className="flex items-center gap-3"><span aria-hidden className="size-2 shrink-0 rounded-full bg-brand" />{t}</li>
-            ))}
-          </ul>
-        )}
-        <Link href={href} className="btn self-start px-8 py-3">{action}</Link>
-      </div>
-      <div aria-hidden className="shutter h-3" />
-    </div>
   );
 }
