@@ -61,7 +61,7 @@ body {
   *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   [data-reveal], [data-hero] { opacity: 1; }
   [data-split] { visibility: visible; }
-  .pulse-ring, .scroll-cue { animation: none; }
+  .pulse-ring, .scroll-cue, .loop { animation: none !important; }
 }
 
 /* Motion shared by every page. All of it is switched off for reduced-motion users (see the end of this file). */
@@ -69,6 +69,8 @@ body {
 @keyframes cross { 0% { opacity: 0; } 5% { opacity: 1; } 33% { opacity: 1; } 38% { opacity: 0; } 100% { opacity: 0; } }
 @keyframes drift { from { transform: scale(1.03); } to { transform: scale(1.13); } }
 @keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes loop { 0% { opacity: 0; transform: translateY(22px); } 8%, 80% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; transform: translateY(-16px); } }
+@utility loop { animation: loop 8s cubic-bezier(0.22, 1, 0.36, 1) infinite backwards; animation-delay: var(--d, 0s); }
 @keyframes roll { to { transform: translateY(-101%); } }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
 @utility roll { animation: roll 0.9s cubic-bezier(0.7, 0, 0.2, 1) 0.15s both; }

@@ -5,9 +5,9 @@ import HeroStage from "./HeroStage";
 // Each letter or word rises in turn; `from` is the index of its first character so the delays run on across the heading.
 const step = (i: number) => ({ "--d": `${0.15 + i * 0.06}s` }) as React.CSSProperties;
 const letters = (t: string, from: number) =>
-  [...t].map((c, i) => <span key={i} style={step(from + i)} className="rise inline-block">{c}</span>);
+  [...t].map((c, i) => <span key={i} style={step(from + i)} className="loop inline-block">{c}</span>);
 const words = (t: string, from: number) =>
-  t.split(" ").map((w, i) => <span key={i} style={step(from + i * 2)} className="rise inline-block">{w}{"\u00A0"}</span>);
+  t.split(" ").map((w, i) => <span key={i} style={step(from + i * 2)} className="loop inline-block">{w}{"\u00A0"}</span>);
 
 export default function Hero() {
   return (
