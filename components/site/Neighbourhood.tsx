@@ -18,11 +18,10 @@ function Hero({ slots }: { slots: Slot[] }) {
             data-split="hero"
             className="max-w-xl text-[clamp(2.1rem,3.8vw,3.25rem)] font-extrabold leading-[0.98] tracking-tight text-balance"
           >
-            Fresh <span className="text-[#EF8064]">Local</span> Meat,{" "}
-            <span className="block">Cut to <span className="text-[#EF8064]">Order.</span></span>
+            Fresh <span className="text-[#EF8064]">Meat</span>
           </h1>
           <p data-hero className="mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
-            Chicken, mutton, seafood and eggs from the butcher down your street — never frozen, delivered in the slot you pick.
+            From Butcher to Kitchen, Never Frozen
           </p>
           <Link
             data-hero
