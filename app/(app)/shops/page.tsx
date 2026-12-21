@@ -23,8 +23,8 @@ export default function Shops() {
       api("/shops/coverage-gap", { method: "POST", body: JSON.stringify({ lat: selected.latitude, lng: selected.longitude }) }).catch(() => {});
   }, [none, selected]);
 
-  if (!loggedIn) return <Prompt title="Find butchers near you" href="/login" action="Log in" />;
-  if (list?.length === 0) return <Prompt title="Where should we deliver?" href="/location" action="Add an address" />;
+  if (!loggedIn) return <Prompt title="Find butchers near you" note="Log in with your mobile number to see the shops that deliver to you." points={["Shops that deliver to your address", "The exact price before you add anything", "Your delivery slot, picked by you"]} href="/login" action="Log in" />;
+  if (list?.length === 0) return <Prompt title="Where should we deliver?" note="Add your address to see the butchers near you." href="/location" action="Add an address" />;
 
   const failed = addressError || error;
   return (
@@ -88,12 +88,24 @@ function NextSlot() {
   );
 }
 
-function Prompt({ title, note, href, action }: { title: string; note?: string; href: string; action: string }) {
+function Prompt({ title, note, points, href, action }: { title: string; note?: string; points?: string[]; href: string; action: string }) {
   return (
-    <div className="flex flex-col items-start gap-3 py-10">
-      <h2 className="page-title text-balance">{title}</h2>
-      {note && <p className="text-muted">{note}</p>}
-      <Link href={href} className="btn">{action}</Link>
+    <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
+      <div className="rounded-t-3xl bg-brand p-6 pt-12 text-cream">
+        <h1 className="text-3xl font-extrabold tracking-tight text-balance">{title}</h1>
+        {note && <p className="mt-1 text-cream/85">{note}</p>}
+      </div>
+      <div className="flex flex-col gap-5 p-6">
+        {points && (
+          <ul className="flex flex-col gap-2 font-semibold text-ink">
+            {points.map((t) => (
+              <li key={t} className="flex items-center gap-3"><span aria-hidden className="size-2 shrink-0 rounded-full bg-brand" />{t}</li>
+            ))}
+          </ul>
+        )}
+        <Link href={href} className="btn self-start px-8 py-3">{action}</Link>
+      </div>
+      <div aria-hidden className="shutter h-3" />
     </div>
   );
 }
