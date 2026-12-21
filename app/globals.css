@@ -69,6 +69,10 @@ body {
 @keyframes cross { 0% { opacity: 0; } 5% { opacity: 1; } 33% { opacity: 1; } 38% { opacity: 0; } 100% { opacity: 0; } }
 @keyframes drift { from { transform: scale(1.03); } to { transform: scale(1.13); } }
 @keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes roll { to { transform: translateY(-101%); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@utility roll { animation: roll 0.9s cubic-bezier(0.7, 0, 0.2, 1) 0.15s both; }
+@utility bob { animation: bob 6s ease-in-out infinite; animation-delay: var(--d, 0s); }
 @keyframes shimmer { to { background-position: -200% 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @utility rise { animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0s); }

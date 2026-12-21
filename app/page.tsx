@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import FAQSection from "@/components/site/FAQSection";
-import Neighbourhood from "@/components/site/Neighbourhood";
+import Hero from "@/components/site/Hero";
 import Motion from "@/components/site/Motion";
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteHeader from "@/components/site/SiteHeader";
@@ -27,8 +27,6 @@ const WHY = [
   { label: "When plans change", title: "Cancel for free, get your money back, ask us anything.", body: "Cancel before the shop accepts, and a paid order goes back to your LocalButcher wallet. Support is a message away inside the app." },
 ];
 
-const TICKER = CATEGORIES.flatMap((c) => c.items);
-
 const STEPS = [
   ["Set your location", "We show the shops that deliver to your address. If none cover you yet, we note your area for our expansion list."],
   ["Choose a shop and your cuts", "Every shop sets its own prices, and you see the exact price before you add anything. Weight items come in 500 g, 750 g or 1 kg."],
@@ -39,7 +37,7 @@ const STEPS = [
 const H2 = "text-3xl font-extrabold tracking-tight text-balance md:text-5xl";
 
 export default async function Home() {
-  const { config, slots, links, support } = await getHomeData();
+  const { config, links, support } = await getHomeData();
 
   const stats = config && [
     { n: config.deliveryFeeWaived ? 0 : config.deliveryFee, label: "Delivery fee", note: config.freeDeliveryThreshold > 0 ? `Free on items of ${inr(config.freeDeliveryThreshold)} or more` : "Per order" },
@@ -55,21 +53,10 @@ export default async function Home() {
       <Motion />
       <SiteHeader />
       <main>
-        {/* A small neighbourhood you scroll through: shop, street, doorstep. */}
-        <Neighbourhood slots={slots} />
-        {/* A slow ticker of what is on the menu. Decorative, so hidden from screen readers. */}
-        <div aria-hidden className="overflow-hidden bg-brand py-3 text-sm font-semibold text-cream">
-          <div className="flex w-max [animation:marquee_40s_linear_infinite] hover:[animation-play-state:paused]">
-            {[0, 1].map((k) => (
-              <ul key={k} className="flex shrink-0 items-center">
-                {TICKER.map((t) => <li key={t} className="flex items-center whitespace-nowrap px-5">{t}<span className="ml-10 size-1.5 rounded-full bg-cream/60" /></li>)}
-              </ul>
-            ))}
-          </div>
-        </div>
+        <Hero />
 
         {/* Categories lead straight into the shops */}
-        <section id="categories" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+        <section id="categories" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-20 pt-4">
           <h2 data-split className={`max-w-2xl ${H2}`}>What are you cooking today?</h2>
           <p data-reveal className="mt-3 max-w-xl text-muted">Prices differ from shop to shop, so you see them inside each shop.</p>
           <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">

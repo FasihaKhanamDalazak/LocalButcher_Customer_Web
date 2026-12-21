@@ -37,21 +37,31 @@ export default function Login() {
 
   return (
     <div className="wide mx-auto grid w-full max-w-4xl overflow-hidden rounded-3xl border border-line bg-white shadow-xl md:grid-cols-[1.05fr_1fr]">
-      <aside className="flex flex-col justify-between bg-brand text-cream">
+      <aside className="relative isolate flex flex-col justify-between overflow-hidden bg-brand text-cream">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <span className="bob absolute -right-10 -top-10 size-44 rounded-full bg-cream/10" />
+          <span className="bob absolute right-16 top-1/2 size-16 rounded-full bg-cream/10 [--d:1.5s]" />
+          <span className="bob absolute -bottom-20 -left-10 size-40 rounded-full bg-black/10 [--d:3s]" />
+          <span className="bob absolute left-1/3 top-8 size-5 rounded-full bg-gold/70 [--d:2s]" />
+        </div>
+        <div aria-hidden className="shutter roll absolute inset-0 z-20" />
         <div className="p-7 pt-12 md:p-10 md:pt-16">
-          <p className="text-sm font-bold text-cream/80">LocalButcher</p>
-          <h1 className="mt-2 text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">Fresh Meat</h1>
-          <p className="mt-2 text-lg text-cream/90">From Butcher to Kitchen, Never Frozen</p>
+          <p className="rise text-sm font-bold text-cream/80 [--d:0.6s]">LocalButcher</p>
+          <h1 aria-label="Fresh Meat" className="mt-2 text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">
+            <span aria-hidden className="rise inline-block [--d:0.8s]">Fresh</span>{" "}
+            <span aria-hidden className="rise inline-block [--d:0.95s]">Meat</span>
+          </h1>
+          <p className="rise mt-2 text-lg text-cream/90 [--d:1.15s]">From Butcher to Kitchen, Never Frozen</p>
           <ul className="mt-8 hidden flex-col gap-3 font-semibold md:flex">
-            {["Local butchers near you", "Cut to order", "Pick your delivery slot", "Pay online and track your order"].map((t) => (
-              <li key={t} className="flex items-center gap-3"><span aria-hidden className="size-2 rounded-full bg-cream" />{t}</li>
+            {["Local butchers near you", "Cut to order", "Pick your delivery slot", "Pay online and track your order"].map((t, i) => (
+              <li key={t} style={{ "--d": `${1.3 + i * 0.12}s` } as React.CSSProperties} className="rise flex items-center gap-3"><span aria-hidden className="size-2 rounded-full bg-cream" />{t}</li>
             ))}
           </ul>
         </div>
         <div aria-hidden className="shutter h-3" />
       </aside>
       <form className="flex flex-col gap-4 p-7 md:p-10" onSubmit={submit}>
-        <div>
+        <div key={String(sent)} className="rise">
           <h2 className="text-2xl font-extrabold tracking-tight">{sent ? "Enter the OTP" : "Log in"}</h2>
           <p className="mt-1 text-muted">{sent ? `We sent a 4 digit code to +91 ${phone}.` : "Use your mobile number to order from butchers near you."}</p>
         </div>

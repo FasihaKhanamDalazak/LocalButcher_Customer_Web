@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import Prompt from "@/components/Prompt";
 import { useAddresses } from "@/lib/addresses";
 import { api } from "@/lib/api";
 import { useApp } from "@/lib/app-state";
@@ -23,8 +24,8 @@ export default function Shops() {
       api("/shops/coverage-gap", { method: "POST", body: JSON.stringify({ lat: selected.latitude, lng: selected.longitude }) }).catch(() => {});
   }, [none, selected]);
 
-  if (!loggedIn) return <Prompt title="Find butchers near you" href="/login" action="Log in" />;
-  if (list?.length === 0) return <Prompt title="Where should we deliver?" href="/location" action="Add an address" />;
+  if (!loggedIn) return <Prompt title="Find butchers near you" note="Log in with your mobile number to see the shops that deliver to you." points={["Shops that deliver to you", "Exact prices", "Your delivery slot"]} href="/login" action="Log in" />;
+  if (list?.length === 0) return <Prompt title="Where should we deliver?" note="Add your address to see the butchers near you." href="/location" action="Add an address" />;
 
   const failed = addressError || error;
   return (
@@ -85,15 +86,5 @@ function NextSlot() {
       <span>Next delivery <b className="whitespace-nowrap">{clock(next.startTime)} to {clock(next.endTime)}</b></span>
       <span className="text-sm text-cream/80">Order within <b className="text-base tabular-nums text-cream">{countdown(left)}</b></span>
     </p>
-  );
-}
-
-function Prompt({ title, note, href, action }: { title: string; note?: string; href: string; action: string }) {
-  return (
-    <div className="flex flex-col items-start gap-3 py-10">
-      <h2 className="page-title text-balance">{title}</h2>
-      {note && <p className="text-muted">{note}</p>}
-      <Link href={href} className="btn">{action}</Link>
-    </div>
   );
 }
